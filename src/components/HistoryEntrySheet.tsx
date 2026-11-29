@@ -12,10 +12,10 @@
 
 import React, { useEffect, useState } from 'react';
 import { View, Text, TextInput, Pressable, ScrollView, Alert, StyleSheet } from 'react-native';
-import { Check } from 'lucide-react-native';
 import { DAY, startOfDay, clampIntervalDays, type Completion } from '../data/task';
 import { useTasksStore } from '../store/tasks';
 import { DrilldownSheet } from './DrilldownSheet';
+import { HeaderDoneButton } from './ScreenHeader';
 import { DayPicker, todayNoon } from './DayPicker';
 import { t, formatDate } from '../i18n';
 import {
@@ -87,16 +87,7 @@ export function HistoryEntrySheet({ visible, taskId, entry, intervalDays, histor
       visible={visible}
       title={entry ? t('history.titleEdit') : t('history.titleNew')}
       onClose={onClose}
-      right={
-        <Pressable
-          onPress={save}
-          accessibilityRole="button"
-          accessibilityLabel={t('edit.save')}
-          style={({ pressed }) => [s.saveBtn, pressed && s.pressed]}
-        >
-          <Check size={20} color={c.inkButtonText} strokeWidth={2.5} />
-        </Pressable>
-      }
+      right={<HeaderDoneButton onPress={save} />}
     >
       <ScrollView contentContainerStyle={s.body} keyboardShouldPersistTaps="handled">
         <View style={s.section}>
@@ -143,14 +134,6 @@ export function HistoryEntrySheet({ visible, taskId, entry, intervalDays, histor
 function makeStyles(c: Colors) {
   return StyleSheet.create({
     pressed: { opacity: 0.6 },
-    saveBtn: {
-      width: target.min,
-      height: target.min,
-      borderRadius: radius.md,
-      backgroundColor: c.inkButton,
-      alignItems: 'center',
-      justifyContent: 'center',
-    },
     body: { ...boundedContent, paddingBottom: space.s9 },
     section: { paddingHorizontal: space.s6, gap: space.s3 },
     label: {

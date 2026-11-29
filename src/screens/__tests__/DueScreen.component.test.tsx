@@ -63,6 +63,18 @@ import { useTasksStore } from '../../store/tasks';
 
 const navigation = { navigate: jest.fn(), goBack: jest.fn() };
 
+/** True when the funding footer's list cell grows into the leftover height
+ *  and pins its content to the end — the only way a FlatList/SectionList
+ *  footer reaches the bottom of a short list (home-maintenance-20261129-2). */
+function footerPinnedToBottom(el: { parent: unknown; props: { style?: unknown } } | null): boolean {
+  const { StyleSheet } = require('react-native');
+  for (let n = el; n; n = n.parent as typeof el) {
+    const st = StyleSheet.flatten(n.props?.style) ?? {};
+    if (st.flexGrow === 1 && st.justifyContent === 'flex-end') return true;
+  }
+  return false;
+}
+
 function renderDue() {
   return render(
     <SafeAreaProvider initialMetrics={METRICS}>
@@ -98,6 +110,15 @@ describe('DueScreen', () => {
     // The CTA belongs to the empty state only; leaving it up would be a second
     // add affordance competing with the Tasks tab's own.
     expect(screen.queryByRole('button', { name: 'Add common tasks' })).toBeNull();
+  });
+
+  it('keeps the support footer at the bottom when only a few tasks are due', async () => {
+    useTasksStore
+      .getState()
+      .addTask({ name: 'Clean gutters', category: 'exterior', intervalDays: 180, anchorAt: Date.now() - 200 * 86400000 });
+    await renderDue();
+
+    expect(footerPinnedToBottom(screen.getByRole('button', { name: 'Support' }) as never)).toBe(true);
   });
 
   it('undoes a completion for real, not just the bar', async () => {

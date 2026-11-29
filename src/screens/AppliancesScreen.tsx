@@ -88,6 +88,10 @@ export default function AppliancesScreen({ navigation }: Props) {
           overScrollMode={pullToReveal ? 'never' : 'auto'}
           onLayout={onScrollViewLayout}
           onContentSizeChange={onContentSizeChange}
+          // The list wraps its footer in a cell of its own; that cell must grow
+          // to fill the leftover height, or the footer sits right under the last
+          // row (and the lifted + button hangs mid-screen) on a short list.
+          ListFooterComponentStyle={s.footerFill}
           ListFooterComponent={
             <View style={s.footerHolder} onLayout={onFooterLayout}>
               <FundingFooter
@@ -150,14 +154,15 @@ export function makeStyles(c: Colors) {
       paddingVertical: space.s4,
     },
     title: { ...ty.md, fontFamily: fontFamily.sansSemibold, color: c.fg },
-    // The funding footer is pinned to the bottom of this content (footerHolder
-    // marginTop:auto) and the FAB lifts itself above it by footerHeight, so
+    // The funding footer is pinned to the bottom of this content (the footer
+    // cell grows via footerFill) and the FAB lifts itself above it by footerHeight, so
     // this padding is only the footer's breathing room off the screen edge.
     // It must stay SMALL: every extra pixel here raises the footer without
     // raising the FAB (see __tests__/fabFooterClearance.test.ts).
     listContent: { ...boundedContent, paddingBottom: space.s5 },
     grow: { flexGrow: 1 },
     footerHolder: { marginTop: 'auto' },
+    footerFill: { flexGrow: 1, justifyContent: 'flex-end' },
     row: {
       flexDirection: 'row',
       alignItems: 'center',

@@ -149,6 +149,10 @@ export default function DueScreen({ navigation }: Props) {
           ListHeaderComponent={
             allCaughtUp ? <Text style={s.caughtUp}>{t('due.empty')}</Text> : null
           }
+          // The list wraps its footer in a cell of its own; that cell must grow
+          // to fill the leftover height, or the footer sits right under the last
+          // row (and the lifted + button hangs mid-screen) on a short list.
+          ListFooterComponentStyle={s.footerFill}
           ListFooterComponent={
             <View style={s.footerHolder}>
               <FundingFooter onSupport={TIP_JAR_ENABLED ? () => setTipVisible(true) : undefined} />
@@ -254,6 +258,7 @@ function makeStyles(c: Colors) {
     listContent: { ...boundedContent, paddingBottom: space.s9 },
     grow: { flexGrow: 1 },
     footerHolder: { marginTop: 'auto' },
+    footerFill: { flexGrow: 1, justifyContent: 'flex-end' },
     row: {
       flexDirection: 'row',
       alignItems: 'center',

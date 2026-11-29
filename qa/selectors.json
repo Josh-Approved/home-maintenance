@@ -66,12 +66,12 @@
       "note": "quick-pick chip (i18n lastDone.monthAgo)"
     },
     "lastdone-save": {
-      "text": "Save",
-      "note": "the sheet's confirm check a11y label (i18n edit.save); no other Save on screen while the sheet is up"
+      "text": "Done",
+      "note": "the sheet's header Done pill (shell i18n common.done; HeaderDoneButton). The screen beneath sets accessibilityElementsHidden/no-hide-descendants while the pane is up, so the setup screen's own Done bar is not also matched."
     },
     "setup-done": {
-      "text": "Done",
-      "note": "the setup screen's Done bar (i18n setup.done); unique on this screen"
+      "testID": "setup-done",
+      "note": "the setup screen's Done bar (i18n setup.done). testID, not text: the last-done pane's header also says Done, and both are in the tree for the moment the pane slides out."
     },
     "added-task": {
       "text": ".*Test sump pump.*",
@@ -82,8 +82,8 @@
       "note": "TaskEdit header title for an EXISTING task (i18n edit.titleEdit; the new-task variant reads 'New task'). Proves the editor opened on the row we tapped — used by the T5 upgrade write flow."
     },
     "edit-save": {
-      "text": "Save",
-      "note": "the task editor's header save check a11y label (i18n edit.save). Same literal as @lastdone-save on purpose — they are the same string on two different surfaces, and only one is ever on screen (the hub sets accessibilityElementsHidden while a sheet is up). Kept as its own anchor so a failure names the surface."
+      "text": "Done",
+      "note": "the task editor's header Done pill (shell i18n common.done; HeaderDoneButton). Same literal as @lastdone-save on purpose — they are the same string on two different surfaces, and only one is ever on screen (the hub sets accessibilityElementsHidden while a sheet is up). Kept as its own anchor so a failure names the surface."
     },
     "appliances-tab": {
       "testID": "tab-appliances",

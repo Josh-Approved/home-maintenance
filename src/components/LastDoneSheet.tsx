@@ -7,19 +7,17 @@
  */
 
 import React, { useEffect, useState } from 'react';
-import { Pressable, ScrollView, Text, StyleSheet } from 'react-native';
-import { Check } from 'lucide-react-native';
+import { ScrollView, Text, StyleSheet } from 'react-native';
 import { DAY, startOfDay } from '../data/task';
 import { DrilldownSheet, SheetOption } from './DrilldownSheet';
+import { HeaderDoneButton } from './ScreenHeader';
 import { DayPicker, todayNoon } from './DayPicker';
 import { t, formatDate } from '../i18n';
 import {
   useTheme,
   fontFamily,
   space,
-  target,
   type as ty,
-  radius,
   boundedContent,
   type Colors,
 } from '../theme';
@@ -64,16 +62,7 @@ export function LastDoneSheet({
       visible={visible}
       title={t('lastDone.title')}
       onClose={onClose}
-      right={
-        <Pressable
-          onPress={() => pick(working)}
-          accessibilityRole="button"
-          accessibilityLabel={t('edit.save')}
-          style={({ pressed }) => [s.saveBtn, pressed && s.pressed]}
-        >
-          <Check size={20} color={c.inkButtonText} strokeWidth={2.5} />
-        </Pressable>
-      }
+      right={<HeaderDoneButton onPress={() => pick(working)} />}
     >
       <ScrollView contentContainerStyle={s.body}>
         {allowNotDoneYet ? (
@@ -99,15 +88,6 @@ export function LastDoneSheet({
 
 function makeStyles(c: Colors) {
   return StyleSheet.create({
-    pressed: { opacity: 0.6 },
-    saveBtn: {
-      width: target.min,
-      height: target.min,
-      borderRadius: radius.md,
-      backgroundColor: c.inkButton,
-      alignItems: 'center',
-      justifyContent: 'center',
-    },
     body: { ...boundedContent, paddingBottom: space.s9 },
     preview: {
       ...ty.base,

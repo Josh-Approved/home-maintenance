@@ -53,7 +53,7 @@ describe('IntervalSheet', () => {
     const user = userEvent.setup({ delay: 0 });
     const { onPick, onClose } = await renderSheet(90);
 
-    await user.press(screen.getByRole('button', { name: 'Save' }));
+    await user.press(screen.getByRole('button', { name: 'Done' }));
 
     // 90 days decomposes to "every 3 months" and must round-trip unchanged —
     // merely opening a spoke may not alter the schedule.
@@ -68,7 +68,7 @@ describe('IntervalSheet', () => {
     await user.clear(screen.getByLabelText('Repeat every'));
     await user.type(screen.getByLabelText('Repeat every'), '2');
     await user.press(screen.getByRole('button', { name: 'years' }));
-    await user.press(screen.getByRole('button', { name: 'Save' }));
+    await user.press(screen.getByRole('button', { name: 'Done' }));
 
     expect(onPick).toHaveBeenCalledWith(730);
   });
@@ -78,7 +78,7 @@ describe('IntervalSheet', () => {
     const { onPick, onClose } = await renderSheet(90);
 
     await user.clear(screen.getByLabelText('Repeat every'));
-    await user.press(screen.getByRole('button', { name: 'Save' }));
+    await user.press(screen.getByRole('button', { name: 'Done' }));
 
     // A task with no interval has no schedule; the sheet has to hold the user
     // here rather than write one.

@@ -92,7 +92,7 @@ describe('TaskEditScreen', () => {
     await renderEditor();
 
     await user.type(screen.getByLabelText('Name'), 'Clean gutters');
-    await user.press(screen.getByRole('button', { name: 'Save' }));
+    await user.press(screen.getByRole('button', { name: 'Done' }));
 
     const tasks = useTasksStore.getState().tasks;
     expect(tasks).toHaveLength(1);
@@ -106,7 +106,7 @@ describe('TaskEditScreen', () => {
     await renderEditor({ taskId });
 
     await user.type(screen.getByLabelText('Note (optional)'), 'Basement, north wall');
-    await user.press(screen.getByRole('button', { name: 'Save' }));
+    await user.press(screen.getByRole('button', { name: 'Done' }));
 
     const tasks = useTasksStore.getState().tasks;
     expect(tasks).toHaveLength(1);
@@ -117,7 +117,7 @@ describe('TaskEditScreen', () => {
     const user = userEvent.setup({ delay: 0 });
     await renderEditor();
 
-    await user.press(screen.getByRole('button', { name: 'Save' }));
+    await user.press(screen.getByRole('button', { name: 'Done' }));
 
     expect(useTasksStore.getState().tasks).toHaveLength(0);
     expect(navigation.goBack).not.toHaveBeenCalled();
@@ -218,7 +218,7 @@ describe('TaskEditScreen history', () => {
 
     await user.press(screen.getByRole('button', { name: entryName(Date.now() - 20 * DAY) }));
     await user.type(await screen.findByLabelText('Note (optional)'), 'Anode rod half gone');
-    await user.press(screen.getAllByRole('button', { name: 'Save' }).at(-1)!);
+    await user.press(screen.getAllByRole('button', { name: 'Done' }).at(-1)!);
 
     const byId = Object.fromEntries(live().map((c) => [c.id, c]));
     expect(byId[recent].note).toBe('Anode rod half gone');
@@ -270,7 +270,7 @@ describe('TaskEditScreen history', () => {
     // Wait for the entry pane to finish sliding out so the hub's Save is the
     // one pressed.
     await waitFor(() => expect(screen.queryByText('History entry')).toBeNull());
-    await user.press(screen.getByRole('button', { name: 'Save' }));
+    await user.press(screen.getByRole('button', { name: 'Done' }));
 
     expect(navigation.goBack).toHaveBeenCalledTimes(1);
     expect(live()).toHaveLength(1);
@@ -285,7 +285,7 @@ describe('TaskEditScreen history', () => {
     await user.press(screen.getByRole('button', { name: 'Add a past entry' }));
     await user.press(await screen.findByRole('button', { name: '1 week ago' }));
     await user.type(screen.getByLabelText('Note (optional)'), 'Done by the plumber');
-    await user.press(screen.getAllByRole('button', { name: 'Save' }).at(-1)!);
+    await user.press(screen.getAllByRole('button', { name: 'Done' }).at(-1)!);
 
     expect(live()).toHaveLength(1);
     expect(live()[0]).toMatchObject({ taskId, note: 'Done by the plumber' });

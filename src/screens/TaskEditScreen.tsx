@@ -13,7 +13,6 @@
 import React, { useState } from 'react';
 import { View, Text, TextInput, Pressable, ScrollView, Switch, Alert, StyleSheet } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { Check } from 'lucide-react-native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import type { RootStackParamList } from '../../App';
 import { useTasksStore } from '../store/tasks';
@@ -22,7 +21,7 @@ import { completionsFor, lastDoneAt, type Completion } from '../data/task';
 import { LIBRARY, type CategoryId } from '../data/library';
 import { intervalText } from '../lib/format';
 import { optInToReminders } from '../lib/reminderAdapter';
-import { ScreenHeader } from '../components/ScreenHeader';
+import { ScreenHeader, HeaderDoneButton } from '../components/ScreenHeader';
 import { DrilldownRow } from '../components/DrilldownRow';
 import { CategorySheet } from '../components/CategorySheet';
 import { IntervalSheet } from '../components/IntervalSheet';
@@ -171,17 +170,7 @@ export default function TaskEditScreen({ navigation, route }: Props) {
       <ScreenHeader
         title={existing ? t('edit.titleEdit') : t('edit.titleNew')}
         onBack={() => navigation.goBack()}
-        right={
-          <Pressable
-            onPress={onSave}
-            disabled={!valid}
-            accessibilityRole="button"
-            accessibilityLabel={t('edit.save')}
-            style={({ pressed }) => [s.saveBtn, pressed && s.pressed, !valid && s.disabled]}
-          >
-            <Check size={20} color={c.inkButtonText} strokeWidth={2.5} />
-          </Pressable>
-        }
+        right={<HeaderDoneButton onPress={onSave} disabled={!valid} />}
       />
 
       <ScrollView contentContainerStyle={s.body} keyboardShouldPersistTaps="handled">
@@ -343,15 +332,6 @@ function makeStyles(c: Colors) {
     safe: { flex: 1, backgroundColor: c.bg },
     hub: { flex: 1 },
     pressed: { opacity: 0.6 },
-    disabled: { opacity: 0.4 },
-    saveBtn: {
-      width: target.min,
-      height: target.min,
-      borderRadius: radius.md,
-      backgroundColor: c.inkButton,
-      alignItems: 'center',
-      justifyContent: 'center',
-    },
     body: { ...boundedContent, paddingHorizontal: space.s6, paddingBottom: space.s9, gap: space.s3 },
     label: {
       ...ty.xs,
