@@ -23,6 +23,7 @@ const pt_BR = {
     done: 'Feito',
     doneToast: 'Marcada como feita',
     undo: 'Desfazer',
+    addNote: 'Adicionar observação',
     dueToday: 'Vence hoje',
     dueInDays: 'Vence em {days} dias',
     dueTomorrow: 'Vence amanhã',
@@ -127,6 +128,18 @@ const pt_BR = {
     dayEarlier: 'Um dia antes',
     dayLater: 'Um dia depois',
     nextDue: 'Próximo vencimento: {date}',
+  },
+  history: {
+    add: 'Adicionar um registro anterior',
+    titleEdit: 'Registro do histórico',
+    titleNew: 'Adicionar um registro anterior',
+    note: 'Observação (opcional)',
+    notePlaceholder: 'O que você fez, encontrou ou notou desta vez',
+    doneOn: 'Feita em',
+    delete: 'Excluir registro',
+    deleteConfirmTitle: 'Excluir este registro?',
+    deleteConfirmBody:
+      'Ele sai do histórico desta tarefa, com a observação. A próxima data é calculada a partir dos registros que restam.',
   },
   setup: {
     title: 'Configure suas tarefas',

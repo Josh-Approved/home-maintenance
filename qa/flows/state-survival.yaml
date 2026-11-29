@@ -40,7 +40,7 @@ appId: com.joshapproved.homemaintenance
     visible: { text: "Set up your tasks" }
     timeout: 15000
 - tapOn:
-    text: "Done"
+    id: "setup-done"
     retryTapIfNoChange: true
 - extendedWaitUntil:
     visible: { text: "Add task" }

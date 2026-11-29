@@ -53,10 +53,15 @@ jest.mock('../../lib/reminderAdapter', () => ({
 
 import TaskEditScreen from '../TaskEditScreen';
 import { useTasksStore } from '../../store/tasks';
+import { DAY } from '../../data/task';
+import { formatDate } from '../../i18n';
+
+/** A history row is named by its date (plus its note, when it has one). */
+const entryName = (at: number) => formatDate(at, { year: 'numeric', month: 'short', day: 'numeric' });
 
 const navigation = { navigate: jest.fn(), goBack: jest.fn() };
 
-function renderEditor(params: { taskId?: string; applianceId?: string } = {}) {
+function renderEditor(params: { taskId?: string; applianceId?: string; entryId?: string } = {}) {
   return render(
     <SafeAreaProvider initialMetrics={METRICS}>
       <TaskEditScreen
@@ -87,7 +92,7 @@ describe('TaskEditScreen', () => {
     await renderEditor();
 
     await user.type(screen.getByLabelText('Name'), 'Clean gutters');
-    await user.press(screen.getByRole('button', { name: 'Save' }));
+    await user.press(screen.getByRole('button', { name: 'Done' }));
 
     const tasks = useTasksStore.getState().tasks;
     expect(tasks).toHaveLength(1);
@@ -101,7 +106,7 @@ describe('TaskEditScreen', () => {
     await renderEditor({ taskId });
 
     await user.type(screen.getByLabelText('Note (optional)'), 'Basement, north wall');
-    await user.press(screen.getByRole('button', { name: 'Save' }));
+    await user.press(screen.getByRole('button', { name: 'Done' }));
 
     const tasks = useTasksStore.getState().tasks;
     expect(tasks).toHaveLength(1);
@@ -112,7 +117,7 @@ describe('TaskEditScreen', () => {
     const user = userEvent.setup({ delay: 0 });
     await renderEditor();
 
-    await user.press(screen.getByRole('button', { name: 'Save' }));
+    await user.press(screen.getByRole('button', { name: 'Done' }));
 
     expect(useTasksStore.getState().tasks).toHaveLength(0);
     expect(navigation.goBack).not.toHaveBeenCalled();
@@ -189,5 +194,130 @@ describe('TaskEditScreen', () => {
 
     // Nothing exists yet, so a delete control would be a dead end.
     expect(screen.queryByRole('button', { name: 'Delete task' })).toBeNull();
+  });
+});
+
+describe('TaskEditScreen history', () => {
+  const live = () => useTasksStore.getState().completions.filter((c) => !c.deletedAt);
+
+  function captureConfirm() {
+    const box: { confirm?: () => void } = {};
+    jest.spyOn(Alert, 'alert').mockImplementation((_t, _m, buttons) => {
+      box.confirm = buttons?.find((b) => b.style === 'destructive')?.onPress as () => void;
+    });
+    return box;
+  }
+
+  it('writes a note onto one history entry, not onto the task', async () => {
+    const taskId = seedTask();
+    const store = useTasksStore.getState();
+    const older = store.markDone(taskId, Date.now() - 400 * DAY);
+    const recent = store.markDone(taskId, Date.now() - 20 * DAY);
+    const user = userEvent.setup({ delay: 0 });
+    await renderEditor({ taskId });
+
+    await user.press(screen.getByRole('button', { name: entryName(Date.now() - 20 * DAY) }));
+    await user.type(await screen.findByLabelText('Note (optional)'), 'Anode rod half gone');
+    await user.press(screen.getAllByRole('button', { name: 'Done' }).at(-1)!);
+
+    const byId = Object.fromEntries(live().map((c) => [c.id, c]));
+    expect(byId[recent].note).toBe('Anode rod half gone');
+    expect(byId[older].note).toBeUndefined();
+    expect(useTasksStore.getState().tasks[0].note).toBeUndefined();
+    // The hub shows the note under its date once the pane closes.
+    expect(await screen.findByText('Anode rod half gone')).toBeTruthy();
+  });
+
+  it('deletes an accidental entry only after the confirm, and the schedule follows', async () => {
+    const taskId = seedTask({ intervalDays: 30 });
+    const store = useTasksStore.getState();
+    const real = Date.now() - 10 * DAY;
+    store.markDone(taskId, real);
+    store.markDone(taskId); // the mis-tap, today
+    const box = captureConfirm();
+    const user = userEvent.setup({ delay: 0 });
+    await renderEditor({ taskId });
+
+    await user.press(screen.getByRole('button', { name: entryName(Date.now()) }));
+    await user.press(await screen.findByRole('button', { name: 'Delete entry' }));
+
+    // A mis-tap on a destructive control must cost nothing.
+    expect(live()).toHaveLength(2);
+    await act(async () => box.confirm!());
+
+    await waitFor(() => expect(live()).toHaveLength(1));
+    expect(live()[0].at).toBe(real);
+  });
+
+  it('keeps the remaining entry where it is when the task is saved after a delete', async () => {
+    // The Last done row holds a draft date. If it were captured when the
+    // screen opened, Save would drag the surviving entry onto the deleted
+    // one's date, silently undoing the delete.
+    const taskId = seedTask({ intervalDays: 30 });
+    const store = useTasksStore.getState();
+    const real = Date.now() - 10 * DAY;
+    store.markDone(taskId, real);
+    store.markDone(taskId);
+    const box = captureConfirm();
+    const user = userEvent.setup({ delay: 0 });
+    await renderEditor({ taskId });
+
+    await user.press(screen.getByRole('button', { name: entryName(Date.now()) }));
+    await user.press(await screen.findByRole('button', { name: 'Delete entry' }));
+    await act(async () => box.confirm!());
+    await waitFor(() => expect(live()).toHaveLength(1));
+
+    // Wait for the entry pane to finish sliding out so the hub's Save is the
+    // one pressed.
+    await waitFor(() => expect(screen.queryByText('History entry')).toBeNull());
+    await user.press(screen.getByRole('button', { name: 'Done' }));
+
+    expect(navigation.goBack).toHaveBeenCalledTimes(1);
+    expect(live()).toHaveLength(1);
+    expect(live()[0].at).toBe(real);
+  });
+
+  it('logs a past service that never got tapped in, with its note', async () => {
+    const taskId = seedTask();
+    const user = userEvent.setup({ delay: 0 });
+    await renderEditor({ taskId });
+
+    await user.press(screen.getByRole('button', { name: 'Add a past entry' }));
+    await user.press(await screen.findByRole('button', { name: '1 week ago' }));
+    await user.type(screen.getByLabelText('Note (optional)'), 'Done by the plumber');
+    await user.press(screen.getAllByRole('button', { name: 'Done' }).at(-1)!);
+
+    expect(live()).toHaveLength(1);
+    expect(live()[0]).toMatchObject({ taskId, note: 'Done by the plumber' });
+    const daysAgo = Math.round((Date.now() - live()[0].at) / DAY);
+    expect(daysAgo).toBe(7);
+  });
+
+  it('opens straight onto the entry Due sent it, ready for a note', async () => {
+    const taskId = seedTask();
+    const entryId = useTasksStore.getState().markDone(taskId);
+    await renderEditor({ taskId, entryId });
+
+    expect(await screen.findByText('History entry')).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Delete entry' })).toBeTruthy();
+  });
+
+  it('takes the task’s history with it when the task is deleted', async () => {
+    const keep = seedTask({ name: 'Clean gutters' });
+    const taskId = seedTask();
+    const store = useTasksStore.getState();
+    store.markDone(taskId, Date.now() - 5 * DAY, 'Sediment flushed');
+    store.markDone(keep);
+    const box = captureConfirm();
+    const user = userEvent.setup({ delay: 0 });
+    await renderEditor({ taskId });
+
+    await user.press(screen.getByRole('button', { name: 'Delete task' }));
+    await act(async () => box.confirm!());
+
+    // "Its history goes with it" has to be true of the notes too; the other
+    // task's history is untouched.
+    await waitFor(() => expect(useTasksStore.getState().completions).toHaveLength(1));
+    expect(useTasksStore.getState().completions[0].taskId).toBe(keep);
   });
 });

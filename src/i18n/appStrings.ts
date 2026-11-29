@@ -23,6 +23,7 @@ export const APP_STRINGS = {
     done: 'Done',
     doneToast: 'Marked done',
     undo: 'Undo',
+    addNote: 'Add note',
     dueToday: 'Due today',
     dueInDays: 'Due in {days} days',
     dueTomorrow: 'Due tomorrow',
@@ -127,6 +128,18 @@ export const APP_STRINGS = {
     dayEarlier: 'One day earlier',
     dayLater: 'One day later',
     nextDue: 'Next due {date}',
+  },
+  history: {
+    add: 'Add a past entry',
+    titleEdit: 'History entry',
+    titleNew: 'Add a past entry',
+    note: 'Note (optional)',
+    notePlaceholder: 'What you did, found, or noticed this time',
+    doneOn: 'Done on',
+    delete: 'Delete entry',
+    deleteConfirmTitle: 'Delete this entry?',
+    deleteConfirmBody:
+      'It comes off this task’s history, note included. The next due date is worked out from the entries that are left.',
   },
   setup: {
     title: 'Set up your tasks',

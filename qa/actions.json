@@ -104,7 +104,7 @@
     {
       "id": "components/ReviewModal#common.notnow",
       "label": "common.notNow",
-      "where": "src/components/ReviewModal.tsx:162",
+      "where": "src/components/ReviewModal.tsx:226",
       "proof": {
         "kind": "rntl",
         "ref": "src/components/__tests__/ReviewModal.linkSafety.test.tsx"
@@ -114,7 +114,7 @@
     {
       "id": "components/ScreenHeader#common.back",
       "label": "common.back",
-      "where": "src/components/ScreenHeader.tsx:38",
+      "where": "src/components/ScreenHeader.tsx:52",
       "proof": {
         "kind": "rntl",
         "ref": "src/components/__tests__/ScreenHeader.component.test.tsx"
@@ -124,7 +124,7 @@
     {
       "id": "components/TipJarSheet#common.done",
       "label": "common.done",
-      "where": "src/components/TipJarSheet.tsx:112",
+      "where": "src/components/TipJarSheet.tsx:124",
       "proof": {
         "kind": "rntl",
         "ref": "src/components/__tests__/TipJarSheet.component.test.tsx"
@@ -134,7 +134,7 @@
     {
       "id": "components/TipJarSheet#common.maybelater",
       "label": "common.maybeLater",
-      "where": "src/components/TipJarSheet.tsx:178",
+      "where": "src/components/TipJarSheet.tsx:190",
       "proof": {
         "kind": "rntl",
         "ref": "src/components/__tests__/TipJarSheet.component.test.tsx"
@@ -142,19 +142,9 @@
       "note": "Pressable · onPress — dismisses the tip sheet without buying anything"
     },
     {
-      "id": "screens/ApplianceEditScreen#appliances.save",
-      "label": "appliances.save",
-      "where": "src/screens/ApplianceEditScreen.tsx:116",
-      "proof": {
-        "kind": "rntl",
-        "ref": "src/screens/__tests__/ApplianceEditScreen.component.test.tsx"
-      },
-      "note": "Pressable · onPress — saves a new appliance into the registry, edits the existing one in place, and refuses a nameless save"
-    },
-    {
       "id": "screens/ApplianceEditScreen#appliances.findmanual",
       "label": "appliances.findManual",
-      "where": "src/screens/ApplianceEditScreen.tsx:167",
+      "where": "src/screens/ApplianceEditScreen.tsx:157",
       "proof": {
         "kind": "rntl",
         "ref": "src/screens/__tests__/ApplianceEditScreen.component.test.tsx"
@@ -164,7 +154,7 @@
     {
       "id": "screens/ApplianceEditScreen#appliances.addlinkedtask",
       "label": "appliances.addLinkedTask",
-      "where": "src/screens/ApplianceEditScreen.tsx:237",
+      "where": "src/screens/ApplianceEditScreen.tsx:227",
       "proof": {
         "kind": "rntl",
         "ref": "src/screens/__tests__/ApplianceEditScreen.component.test.tsx"
@@ -174,7 +164,7 @@
     {
       "id": "screens/ApplianceEditScreen#appliances.delete",
       "label": "appliances.delete",
-      "where": "src/screens/ApplianceEditScreen.tsx:247",
+      "where": "src/screens/ApplianceEditScreen.tsx:237",
       "proof": {
         "kind": "rntl",
         "ref": "src/screens/__tests__/ApplianceEditScreen.component.test.tsx"
@@ -184,7 +174,7 @@
     {
       "id": "screens/AppliancesScreen#appliances.add",
       "label": "appliances.add",
-      "where": "src/screens/AppliancesScreen.tsx:125",
+      "where": "src/screens/AppliancesScreen.tsx:129",
       "proof": {
         "kind": "rntl",
         "ref": "src/screens/__tests__/listTabs.component.test.tsx"
@@ -194,7 +184,7 @@
     {
       "id": "screens/DueScreen#due.emptynotaskscta",
       "label": "due.emptyNoTasksCta",
-      "where": "src/screens/DueScreen.tsx:122",
+      "where": "src/screens/DueScreen.tsx:133",
       "proof": {
         "kind": "rntl",
         "ref": "src/screens/__tests__/DueScreen.component.test.tsx"
@@ -204,7 +194,7 @@
     {
       "id": "screens/DueScreen#due.undo",
       "label": "due.undo",
-      "where": "src/screens/DueScreen.tsx:185",
+      "where": "src/screens/DueScreen.tsx:209",
       "proof": {
         "kind": "rntl",
         "ref": "src/screens/__tests__/DueScreen.component.test.tsx"
@@ -232,19 +222,9 @@
       "note": "TextInput · onSubmitEditing — types a query and asserts the catalog narrows; a no-match query says so rather than going blank"
     },
     {
-      "id": "screens/TaskEditScreen#edit.save",
-      "label": "edit.save",
-      "where": "src/screens/TaskEditScreen.tsx:156",
-      "proof": {
-        "kind": "rntl",
-        "ref": "src/screens/__tests__/TaskEditScreen.component.test.tsx"
-      },
-      "note": "Pressable · onPress — saves a new task, edits the existing one in place, and refuses a nameless save"
-    },
-    {
       "id": "screens/TaskEditScreen#edit.reminder",
       "label": "edit.reminder",
-      "where": "src/screens/TaskEditScreen.tsx:215",
+      "where": "src/screens/TaskEditScreen.tsx:223",
       "proof": {
         "kind": "rntl",
         "ref": "src/screens/__tests__/TaskEditScreen.component.test.tsx"
@@ -254,7 +234,7 @@
     {
       "id": "screens/TaskEditScreen#edit.delete",
       "label": "edit.delete",
-      "where": "src/screens/TaskEditScreen.tsx:259",
+      "where": "src/screens/TaskEditScreen.tsx:260",
       "proof": {
         "kind": "rntl",
         "ref": "src/screens/__tests__/TaskEditScreen.component.test.tsx"
@@ -264,7 +244,7 @@
     {
       "id": "screens/TasksScreen#tasks.add",
       "label": "tasks.add",
-      "where": "src/screens/TasksScreen.tsx:143",
+      "where": "src/screens/TasksScreen.tsx:147",
       "proof": {
         "kind": "rntl",
         "ref": "src/screens/__tests__/listTabs.component.test.tsx"
@@ -424,62 +404,12 @@
     {
       "id": "components/DrilldownRow#pressable-onpress",
       "label": "Pressable (dynamic label)",
-      "where": "src/components/DrilldownRow.tsx:35",
+      "where": "src/components/DrilldownRow.tsx:42",
       "proof": {
         "kind": "rntl",
         "ref": "src/components/__tests__/DrilldownKit.component.test.tsx"
       },
       "note": "Pressable · onPress · dynamic/child-text label — presses a hub row and asserts it opens that dimension's editor; the name carries label + current value"
-    },
-    {
-      "id": "components/IntervalSheet#edit.save",
-      "label": "edit.save",
-      "where": "src/components/IntervalSheet.tsx:80",
-      "proof": {
-        "kind": "rntl",
-        "ref": "src/components/__tests__/IntervalSheet.component.test.tsx"
-      },
-      "note": "Pressable · onPress — presses Save and asserts the interval handed back is count times unit, and that a blank count saves nothing"
-    },
-    {
-      "id": "components/LastDoneSheet#edit.save",
-      "label": "edit.save",
-      "where": "src/components/LastDoneSheet.tsx:93",
-      "proof": {
-        "kind": "rntl",
-        "ref": "src/components/__tests__/LastDoneSheet.component.test.tsx"
-      },
-      "note": "Pressable · onPress — presses Save and asserts the working date is what commits, and that the sheet closes with it"
-    },
-    {
-      "id": "components/LastDoneSheet#pressable-setworking",
-      "label": "Pressable (dynamic label)",
-      "where": "src/components/LastDoneSheet.tsx:118",
-      "proof": {
-        "kind": "rntl",
-        "ref": "src/components/__tests__/LastDoneSheet.component.test.tsx"
-      },
-      "note": "Pressable · onPress · dynamic/child-text label — presses a quick-pick chip and asserts it moves the draft date only — nothing commits until Save"
-    },
-    {
-      "id": "components/LastDoneSheet#lastdone.dayearlier",
-      "label": "lastDone.dayEarlier",
-      "where": "src/components/LastDoneSheet.tsx:133",
-      "proof": {
-        "kind": "rntl",
-        "ref": "src/components/__tests__/LastDoneSheet.component.test.tsx"
-      },
-      "note": "Pressable · onPress — presses the minus stepper and asserts the saved date moves back exactly one day"
-    },
-    {
-      "id": "components/LastDoneSheet#lastdone.daylater",
-      "label": "lastDone.dayLater",
-      "where": "src/components/LastDoneSheet.tsx:144",
-      "proof": {
-        "kind": "rntl",
-        "ref": "src/components/__tests__/LastDoneSheet.component.test.tsx"
-      },
-      "note": "Pressable · onPress — presses the plus stepper and asserts it steps forward but will not walk past today"
     },
     {
       "id": "components/OptionChips#pressable-onpick",
@@ -494,7 +424,7 @@
     {
       "id": "screens/ApplianceEditScreen#pressable-navigation.navigate",
       "label": "Pressable (dynamic label)",
-      "where": "src/screens/ApplianceEditScreen.tsx:222",
+      "where": "src/screens/ApplianceEditScreen.tsx:212",
       "proof": {
         "kind": "rntl",
         "ref": "src/screens/__tests__/ApplianceEditScreen.component.test.tsx"
@@ -524,7 +454,7 @@
     {
       "id": "screens/TaskSetupScreen#pressable-linkgroup",
       "label": "Pressable (dynamic label)",
-      "where": "src/screens/TaskSetupScreen.tsx:138",
+      "where": "src/screens/TaskSetupScreen.tsx:146",
       "proof": {
         "kind": "rntl",
         "ref": "src/screens/__tests__/TaskSetupScreen.component.test.tsx"
@@ -534,7 +464,7 @@
     {
       "id": "screens/TaskSetupScreen#setup.done",
       "label": "setup.done",
-      "where": "src/screens/TaskSetupScreen.tsx:173",
+      "where": "src/screens/TaskSetupScreen.tsx:181",
       "proof": {
         "kind": "rntl",
         "ref": "src/screens/__tests__/TaskSetupScreen.component.test.tsx"
@@ -574,7 +504,7 @@
     {
       "id": "components/ReviewModal#about.review",
       "label": "about.review",
-      "where": "src/components/ReviewModal.tsx:150",
+      "where": "src/components/ReviewModal.tsx:214",
       "proof": {
         "kind": "rntl",
         "ref": "src/components/__tests__/ReviewModal.linkSafety.test.tsx"
@@ -594,7 +524,7 @@
     {
       "id": "components/TipJarSheet#pressable-ontip",
       "label": "Pressable (dynamic label)",
-      "where": "src/components/TipJarSheet.tsx:146",
+      "where": "src/components/TipJarSheet.tsx:158",
       "proof": {
         "kind": "rntl",
         "ref": "src/components/__tests__/TipJarSheet.component.test.tsx"
@@ -604,7 +534,7 @@
     {
       "id": "screens/AppliancesScreen#pressable-navigation.navigate",
       "label": "Pressable (dynamic label)",
-      "where": "src/screens/AppliancesScreen.tsx:104",
+      "where": "src/screens/AppliancesScreen.tsx:108",
       "proof": {
         "kind": "rntl",
         "ref": "src/screens/__tests__/listTabs.component.test.tsx"
@@ -614,7 +544,7 @@
     {
       "id": "screens/DueScreen#pressable-ondone",
       "label": "Pressable (dynamic label)",
-      "where": "src/screens/DueScreen.tsx:151",
+      "where": "src/screens/DueScreen.tsx:166",
       "proof": {
         "kind": "rntl",
         "ref": "src/screens/__tests__/DueScreen.component.test.tsx"
@@ -624,7 +554,7 @@
     {
       "id": "screens/DueScreen#pressable-navigation.navigate",
       "label": "Pressable (dynamic label)",
-      "where": "src/screens/DueScreen.tsx:160",
+      "where": "src/screens/DueScreen.tsx:175",
       "proof": {
         "kind": "rntl",
         "ref": "src/screens/__tests__/DueScreen.component.test.tsx"
@@ -634,12 +564,92 @@
     {
       "id": "screens/TasksScreen#pressable-navigation.navigate",
       "label": "Pressable (dynamic label)",
-      "where": "src/screens/TasksScreen.tsx:118",
+      "where": "src/screens/TasksScreen.tsx:122",
       "proof": {
         "kind": "rntl",
         "ref": "src/screens/__tests__/listTabs.component.test.tsx"
       },
       "note": "Pressable · onPress · dynamic/child-text label — presses a task row and asserts the editor opens carrying that task id"
+    },
+    {
+      "id": "components/DayPicker#pressable-onchange",
+      "label": "Pressable (dynamic label)",
+      "where": "src/components/DayPicker.tsx:61",
+      "proof": {
+        "kind": "rntl",
+        "ref": "src/components/__tests__/LastDoneSheet.component.test.tsx"
+      },
+      "note": "Pressable · onPress · dynamic/child-text label — presses a quick-pick chip and asserts it moves the draft date only — nothing commits until Save (the shared DayPicker, exercised through the last-done spoke)"
+    },
+    {
+      "id": "components/DayPicker#lastdone.dayearlier",
+      "label": "lastDone.dayEarlier",
+      "where": "src/components/DayPicker.tsx:76",
+      "proof": {
+        "kind": "rntl",
+        "ref": "src/components/__tests__/LastDoneSheet.component.test.tsx"
+      },
+      "note": "Pressable · onPress — presses the minus stepper and asserts the saved date moves back exactly one day (the shared DayPicker, exercised through the last-done spoke)"
+    },
+    {
+      "id": "components/DayPicker#lastdone.daylater",
+      "label": "lastDone.dayLater",
+      "where": "src/components/DayPicker.tsx:87",
+      "proof": {
+        "kind": "rntl",
+        "ref": "src/components/__tests__/LastDoneSheet.component.test.tsx"
+      },
+      "note": "Pressable · onPress — presses the plus stepper and asserts it steps forward but will not walk past today (the shared DayPicker, exercised through the last-done spoke)"
+    },
+    {
+      "id": "components/HistoryEntrySheet#history.delete",
+      "label": "history.delete",
+      "where": "src/components/HistoryEntrySheet.tsx:119",
+      "proof": {
+        "kind": "rntl",
+        "ref": "src/screens/__tests__/TaskEditScreen.component.test.tsx"
+      },
+      "note": "Pressable · onPress — presses Delete entry and asserts nothing changes until the confirm, then that entry alone is removed and the schedule falls back to the one before it"
+    },
+    {
+      "id": "screens/DueScreen#due.addnote",
+      "label": "due.addNote",
+      "where": "src/screens/DueScreen.tsx:200",
+      "proof": {
+        "kind": "rntl",
+        "ref": "src/screens/__tests__/DueScreen.component.test.tsx"
+      },
+      "note": "Pressable · onPress — presses Add note on the done bar and asserts the editor is opened on that exact entry while the done stays recorded"
+    },
+    {
+      "id": "components/HistoryList#pressable-onopen",
+      "label": "Pressable (dynamic label)",
+      "where": "src/components/HistoryList.tsx:31",
+      "proof": {
+        "kind": "rntl",
+        "ref": "src/screens/__tests__/TaskEditScreen.component.test.tsx"
+      },
+      "note": "Pressable · onPress · dynamic/child-text label — presses a history row (named by its date) and asserts that entry opens in its pane"
+    },
+    {
+      "id": "components/HistoryList#history.add",
+      "label": "history.add",
+      "where": "src/components/HistoryList.tsx:51",
+      "proof": {
+        "kind": "rntl",
+        "ref": "src/screens/__tests__/TaskEditScreen.component.test.tsx"
+      },
+      "note": "Pressable · onPress — presses Add a past entry and asserts a new entry is logged with the chosen date and note"
+    },
+    {
+      "id": "components/ScreenHeader#common.done",
+      "label": "common.done",
+      "where": "src/components/ScreenHeader.tsx:88",
+      "proof": {
+        "kind": "rntl",
+        "ref": "src/components/__tests__/ScreenHeader.component.test.tsx"
+      },
+      "note": "Pressable · onPress — the shared header Done pill every editor and multi-field spoke confirms with: presses it and asserts the handler runs, and that a disabled Done does nothing. Each surface’s own Done is also pressed in its screen/sheet test (TaskEdit, ApplianceEdit, IntervalSheet, LastDoneSheet, history entry)."
     }
   ]
 }

@@ -70,11 +70,11 @@ appId: com.joshapproved.homemaintenance
     text: "1 month ago"
     retryTapIfNoChange: true
 - tapOn:
-    text: "Save"
+    text: "Done"
     retryTapIfNoChange: true
 - assertNotVisible: { text: "When was this last done?" }
 - tapOn:
-    text: "Done"
+    id: "setup-done"
     retryTapIfNoChange: true
 - extendedWaitUntil:
     visible: { text: "Add task" }

@@ -22,6 +22,7 @@ const fr = {
     done: 'Fait',
     doneToast: 'Marquée comme faite',
     undo: 'Annuler',
+    addNote: 'Ajouter une note',
     dueToday: 'À faire aujourd’hui',
     dueInDays: 'À faire dans {days} jours',
     dueTomorrow: 'À faire demain',
@@ -126,6 +127,18 @@ const fr = {
     dayEarlier: 'Un jour plus tôt',
     dayLater: 'Un jour plus tard',
     nextDue: 'Prochaine échéance : {date}',
+  },
+  history: {
+    add: 'Ajouter une entrée passée',
+    titleEdit: 'Entrée de l’historique',
+    titleNew: 'Ajouter une entrée passée',
+    note: 'Note (facultatif)',
+    notePlaceholder: 'Ce que vous avez fait, trouvé ou remarqué cette fois',
+    doneOn: 'Fait le',
+    delete: 'Supprimer l’entrée',
+    deleteConfirmTitle: 'Supprimer cette entrée ?',
+    deleteConfirmBody:
+      'Elle est retirée de l’historique de cette tâche, note comprise. La prochaine échéance est recalculée à partir des entrées restantes.',
   },
   setup: {
     title: 'Configurer vos tâches',

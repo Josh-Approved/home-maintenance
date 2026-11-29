@@ -92,6 +92,18 @@ import { useAppliancesStore } from '../../store/appliances';
 
 const navigation = { navigate: jest.fn(), goBack: jest.fn(), replace: jest.fn() };
 
+/** True when the funding footer's list cell grows into the leftover height
+ *  and pins its content to the end — the only way a FlatList/SectionList
+ *  footer reaches the bottom of a short list (home-maintenance-20261129-2). */
+function footerPinnedToBottom(el: { parent: unknown; props: { style?: unknown } } | null): boolean {
+  const { StyleSheet } = require('react-native');
+  for (let n = el; n; n = n.parent as typeof el) {
+    const st = StyleSheet.flatten(n.props?.style) ?? {};
+    if (st.flexGrow === 1 && st.justifyContent === 'flex-end') return true;
+  }
+  return false;
+}
+
 /* eslint-disable @typescript-eslint/no-explicit-any */
 function renderTab(Screen: React.ComponentType<any>, name: string) {
   return render(
@@ -116,6 +128,16 @@ describe('Tasks tab', () => {
     await user.press(screen.getByRole('button', { name: 'Add task' }));
 
     expect(navigation.navigate).toHaveBeenCalledWith('LibraryPicker');
+  });
+
+  it('keeps the support footer at the bottom once the tab has tasks', async () => {
+    useTasksStore.getState().addTask({ name: 'Clean gutters', category: 'exterior', intervalDays: 180 });
+    await renderTab(TasksScreen, 'Tasks');
+
+    // The + button lifts by the footer's height on the assumption the footer
+    // is at the bottom; if it sits under the last row instead, the + hangs
+    // mid-screen with nothing beneath it.
+    expect(footerPinnedToBottom(screen.getByRole('button', { name: 'Support' }) as never)).toBe(true);
   });
 
   it('offers exactly one add affordance once the tab has tasks', async () => {
@@ -148,6 +170,13 @@ describe('Appliances tab', () => {
     // No applianceId — the editor has to open in create mode, not on whatever
     // was last viewed.
     expect(navigation.navigate).toHaveBeenCalledWith('ApplianceEdit', {});
+  });
+
+  it('keeps the support footer at the bottom once the registry has appliances', async () => {
+    useAppliancesStore.getState().addAppliance({ name: 'Furnace' });
+    await renderTab(AppliancesScreen, 'Appliances');
+
+    expect(footerPinnedToBottom(screen.getByRole('button', { name: 'Support' }) as never)).toBe(true);
   });
 
   it('offers exactly one add affordance once the registry has appliances', async () => {

@@ -6,11 +6,11 @@
  */
 
 import React, { useEffect, useState } from 'react';
-import { View, Text, TextInput, Pressable, StyleSheet } from 'react-native';
-import { Check } from 'lucide-react-native';
+import { View, Text, TextInput, StyleSheet } from 'react-native';
 import { clampIntervalDays } from '../data/task';
 import { intervalText } from '../lib/format';
 import { DrilldownSheet } from './DrilldownSheet';
+import { HeaderDoneButton } from './ScreenHeader';
 import { OptionChips } from './OptionChips';
 import { t } from '../i18n';
 import {
@@ -76,17 +76,7 @@ export function IntervalSheet({ visible, value, onClose, onPick }: Props) {
       visible={visible}
       title={t('edit.interval')}
       onClose={onClose}
-      right={
-        <Pressable
-          onPress={onConfirm}
-          disabled={!valid}
-          accessibilityRole="button"
-          accessibilityLabel={t('edit.save')}
-          style={({ pressed }) => [s.saveBtn, pressed && s.pressed, !valid && s.disabled]}
-        >
-          <Check size={20} color={c.inkButtonText} strokeWidth={2.5} />
-        </Pressable>
-      }
+      right={<HeaderDoneButton onPress={onConfirm} disabled={!valid} />}
     >
       <View style={s.body}>
         <View style={s.intervalRow}>
@@ -114,16 +104,6 @@ export function IntervalSheet({ visible, value, onClose, onPick }: Props) {
 
 function makeStyles(c: Colors) {
   return StyleSheet.create({
-    pressed: { opacity: 0.6 },
-    disabled: { opacity: 0.4 },
-    saveBtn: {
-      width: target.min,
-      height: target.min,
-      borderRadius: radius.md,
-      backgroundColor: c.inkButton,
-      alignItems: 'center',
-      justifyContent: 'center',
-    },
     body: { ...boundedContent, paddingHorizontal: space.s6, paddingTop: space.s5, gap: space.s4 },
     intervalRow: { gap: space.s3 },
     countInput: {

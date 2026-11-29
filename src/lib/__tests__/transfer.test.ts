@@ -4,7 +4,28 @@
  * a hostile file.
  */
 
-import { sanitizePayload } from '../transfer';
+const mockExportEnvelope = jest.fn((..._args: unknown[]) => Promise.resolve());
+jest.mock('../backup', () => ({
+  exportEnvelope: (...args: unknown[]) => mockExportEnvelope(...args),
+  pickEnvelope: () => Promise.resolve(null),
+}));
+
+import { sanitizePayload, exportData } from '../transfer';
+
+describe('exportData', () => {
+  it('writes only the live history: an undone entry is not part of the file', async () => {
+    await exportData({
+      tasks: [],
+      appliances: [],
+      completions: [
+        { id: 'c1', taskId: 't1', at: 1, createdAt: 1, note: 'kept' },
+        { id: 'c2', taskId: 't1', at: 2, createdAt: 2, deletedAt: 3 },
+      ],
+    });
+    const payload = mockExportEnvelope.mock.calls[0][2] as { completions: { id: string }[] };
+    expect(payload.completions.map((c) => c.id)).toEqual(['c1']);
+  });
+});
 
 describe('sanitizePayload', () => {
   it('remints ids and remaps completion + appliance links onto them', () => {
@@ -31,6 +52,19 @@ describe('sanitizePayload', () => {
     });
     expect(got.tasks[0].applianceId).toBeUndefined();
     expect(got.completions).toHaveLength(1);
+  });
+
+  it('restores each history entry with its own note, minus entries the user removed', () => {
+    const got = sanitizePayload({
+      tasks: [{ id: 't1', name: 'Descale coffee machine', category: 'appliances', intervalDays: 60 }],
+      completions: [
+        { id: 'c1', taskId: 't1', at: 1750000000000, note: 'Nozzle fully clogged' },
+        { id: 'c2', taskId: 't1', at: 1755000000000 },
+        { id: 'c3', taskId: 't1', at: 1756000000000, deletedAt: 1756000500000 },
+      ],
+    });
+    expect(got.completions).toHaveLength(2);
+    expect(got.completions.map((c) => c.note)).toEqual(['Nozzle fully clogged', undefined]);
   });
 
   it('survives garbage without throwing', () => {

@@ -70,7 +70,7 @@ describe('LastDoneSheet', () => {
     const user = userEvent.setup({ delay: 0 });
     const { onPick, onClose } = await renderSheet();
 
-    await user.press(screen.getByRole('button', { name: 'Save' }));
+    await user.press(screen.getByRole('button', { name: 'Done' }));
 
     expect(onPick).toHaveBeenCalledTimes(1);
     expect(startOfDay(onPick.mock.calls[0][0])).toBe(startOfDay(todayNoon()));
@@ -84,7 +84,7 @@ describe('LastDoneSheet', () => {
     const { onPick } = await renderSheet();
 
     await user.press(screen.getByRole('button', { name: '2 weeks ago' }));
-    await user.press(screen.getByRole('button', { name: 'Save' }));
+    await user.press(screen.getByRole('button', { name: 'Done' }));
 
     expect(startOfDay(onPick.mock.calls[0][0])).toBe(startOfDay(todayNoon() - 14 * DAY));
   });
@@ -106,7 +106,7 @@ describe('LastDoneSheet', () => {
     const { onPick } = await renderSheet();
 
     await user.press(screen.getByRole('button', { name: 'One day earlier' }));
-    await user.press(screen.getByRole('button', { name: 'Save' }));
+    await user.press(screen.getByRole('button', { name: 'Done' }));
 
     expect(startOfDay(onPick.mock.calls[0][0])).toBe(startOfDay(todayNoon() - DAY));
   });
@@ -120,7 +120,7 @@ describe('LastDoneSheet', () => {
     // Already back at today — a service date in the future would make the task
     // read as not-yet-due for an interval it never waited.
     await user.press(screen.getByRole('button', { name: 'One day later' }));
-    await user.press(screen.getByRole('button', { name: 'Save' }));
+    await user.press(screen.getByRole('button', { name: 'Done' }));
 
     expect(startOfDay(onPick.mock.calls[0][0])).toBe(startOfDay(todayNoon()));
   });

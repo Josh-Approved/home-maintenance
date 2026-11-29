@@ -3,7 +3,8 @@
  *
  * Makes the bottom-of-screen FundingFooter (a) rest at the bottom of the SCROLL
  * — the last thing in the list/scrollview, pinned to the bottom on a short
- * screen via flexGrow + marginTop:auto — and (b) play the "josh approved"
+ * screen via flexGrow on the content AND on the list's footer cell — and (b)
+ * play the "josh approved"
  * wordmark's splash pop when the user over-pulls past the bottom edge (the same
  * mark + motion as the cold-start splash, re-keyed to the pull).
  *
@@ -55,6 +56,13 @@
  *       onLayout={onScrollViewLayout}              // viewport height
  *       onContentSizeChange={onContentSizeChange}  // ⇒ at-bottom on a short list
  *       contentContainerStyle={[s.list, { flexGrow: 1 }]}
+ *       // REQUIRED on a FlatList/SectionList: the list wraps the footer in a
+ *       // cell of its own, so marginTop:'auto' below has nothing to push
+ *       // against unless that cell grows. Without this the footer sits right
+ *       // under the last row on a short list and a lifted FAB hangs
+ *       // mid-screen (home-maintenance-20261129-2). A plain ScrollView has no
+ *       // wrapper cell and needs only the marginTop:'auto'.
+ *       ListFooterComponentStyle={{ flexGrow: 1, justifyContent: 'flex-end' }}
  *       ListFooterComponent={
  *         <View style={{ marginTop: 'auto' }} onLayout={onFooterLayout}>
  *           <FundingFooter reveal={reveal} pullToReveal={pullToReveal} onSupport={...} />

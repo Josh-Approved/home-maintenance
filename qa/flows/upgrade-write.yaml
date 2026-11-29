@@ -29,7 +29,7 @@ appId: com.joshapproved.homemaintenance
     visible: { text: "Edit task" }
     timeout: 15000
 - tapOn:
-    text: "Save"
+    text: "Done"
     retryTapIfNoChange: true
 - extendedWaitUntil:
     visible: { text: "Add task" }
@@ -59,7 +59,7 @@ appId: com.joshapproved.homemaintenance
     retryTapIfNoChange: true
 - assertVisible: { text: ".*Linked to Sump pump.*" }
 - tapOn:
-    text: "Done"
+    id: "setup-done"
     retryTapIfNoChange: true
 - extendedWaitUntil:
     visible: { text: "Add task" }

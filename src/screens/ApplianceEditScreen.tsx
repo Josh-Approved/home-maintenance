@@ -18,7 +18,7 @@ import {
   StyleSheet,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { Check, BookOpen, Plus, ChevronRight } from 'lucide-react-native';
+import { BookOpen, Plus, ChevronRight } from 'lucide-react-native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import type { RootStackParamList } from '../../App';
 import { useAppliancesStore } from '../store/appliances';
@@ -26,7 +26,7 @@ import { useTasksStore } from '../store/tasks';
 import { canFindManual, manualSearchUrl } from '../data/appliance';
 import { tasksForAppliance } from '../data/task';
 import { intervalText } from '../lib/format';
-import { ScreenHeader } from '../components/ScreenHeader';
+import { ScreenHeader, HeaderDoneButton } from '../components/ScreenHeader';
 import { t } from '../i18n';
 import {
   useTheme,
@@ -112,17 +112,7 @@ export default function ApplianceEditScreen({ navigation, route }: Props) {
       <ScreenHeader
         title={existing ? t('appliances.titleEdit') : t('appliances.titleNew')}
         onBack={() => navigation.goBack()}
-        right={
-          <Pressable
-            onPress={onSave}
-            disabled={!valid}
-            accessibilityRole="button"
-            accessibilityLabel={t('appliances.save')}
-            style={({ pressed }) => [s.saveBtn, pressed && s.pressed, !valid && s.disabled]}
-          >
-            <Check size={20} color={c.inkButtonText} strokeWidth={2.5} />
-          </Pressable>
-        }
+        right={<HeaderDoneButton onPress={onSave} disabled={!valid} />}
       />
 
       <ScrollView contentContainerStyle={s.body} keyboardShouldPersistTaps="handled">
@@ -264,14 +254,6 @@ function makeStyles(c: Colors) {
     safe: { flex: 1, backgroundColor: c.bg },
     pressed: { opacity: 0.6 },
     disabled: { opacity: 0.4 },
-    saveBtn: {
-      width: target.min,
-      height: target.min,
-      borderRadius: radius.md,
-      backgroundColor: c.inkButton,
-      alignItems: 'center',
-      justifyContent: 'center',
-    },
     body: { ...boundedContent, paddingHorizontal: space.s6, paddingBottom: space.s9, gap: space.s3 },
     label: {
       ...ty.xs,

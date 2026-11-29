@@ -92,7 +92,7 @@ describe('ApplianceEditScreen', () => {
 
     await user.type(screen.getByLabelText('Name'), 'Water heater');
     await user.type(screen.getByLabelText('Brand'), 'Rheem');
-    await user.press(screen.getByRole('button', { name: 'Save' }));
+    await user.press(screen.getByRole('button', { name: 'Done' }));
 
     const saved = useAppliancesStore.getState().appliances;
     expect(saved).toHaveLength(1);
@@ -107,7 +107,7 @@ describe('ApplianceEditScreen', () => {
 
     await user.clear(screen.getByLabelText('Model'));
     await user.type(screen.getByLabelText('Model'), '58MVC');
-    await user.press(screen.getByRole('button', { name: 'Save' }));
+    await user.press(screen.getByRole('button', { name: 'Done' }));
 
     const saved = useAppliancesStore.getState().appliances;
     expect(saved).toHaveLength(1);
@@ -118,7 +118,7 @@ describe('ApplianceEditScreen', () => {
     const user = userEvent.setup({ delay: 0 });
     await renderEditor();
 
-    await user.press(screen.getByRole('button', { name: 'Save' }));
+    await user.press(screen.getByRole('button', { name: 'Done' }));
 
     expect(useAppliancesStore.getState().appliances).toHaveLength(0);
     expect(navigation.goBack).not.toHaveBeenCalled();

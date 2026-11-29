@@ -39,6 +39,7 @@ async function ensureTables(): Promise<void> {
         id        TEXT PRIMARY KEY NOT NULL,
         taskId    TEXT NOT NULL,
         at        INTEGER NOT NULL,
+        note      TEXT,
         createdAt INTEGER NOT NULL,
         deletedAt INTEGER
       );
@@ -57,11 +58,13 @@ async function ensureTables(): Promise<void> {
     `);
     // Additive migrations — installs that predate the reminder-timing columns.
     // Existing rows take the defaults (due day + weekly follow-ups, 3 max),
-    // which reproduces-and-extends the old one-reminder behavior.
+    // which reproduces-and-extends the old one-reminder behavior. The
+    // per-entry history note arrived later; existing entries simply have none.
     for (const ddl of [
       'ALTER TABLE tasks ADD COLUMN reminderLeadDays INTEGER NOT NULL DEFAULT 0',
       'ALTER TABLE tasks ADD COLUMN reminderRepeatDays INTEGER DEFAULT 7',
       'ALTER TABLE tasks ADD COLUMN reminderRepeatCount INTEGER DEFAULT 3',
+      'ALTER TABLE completions ADD COLUMN note TEXT',
     ]) {
       try {
         await db.execAsync(ddl);
@@ -135,19 +138,29 @@ export async function saveTask(t: MaintenanceTask): Promise<void> {
 export async function loadAllCompletions(): Promise<Completion[]> {
   await ensureTables();
   const db = await getDb();
-  const rows = await db.getAllAsync<Completion & { deletedAt: number | null }>(
-    'SELECT * FROM completions WHERE deletedAt IS NULL'
-  );
-  return rows.map((r) => ({ ...r, deletedAt: r.deletedAt ?? undefined }));
+  const rows = await db.getAllAsync<{
+    id: string;
+    taskId: string;
+    at: number;
+    note: string | null;
+    createdAt: number;
+    deletedAt: number | null;
+  }>('SELECT * FROM completions WHERE deletedAt IS NULL');
+  return rows.map((r) => {
+    const c: Completion = { id: r.id, taskId: r.taskId, at: r.at, createdAt: r.createdAt };
+    if (r.note) c.note = r.note;
+    if (r.deletedAt != null) c.deletedAt = r.deletedAt;
+    return c;
+  });
 }
 
 export async function saveCompletion(c: Completion): Promise<void> {
   await ensureTables();
   const db = await getDb();
   await db.runAsync(
-    `INSERT OR REPLACE INTO completions (id, taskId, at, createdAt, deletedAt)
-     VALUES (?, ?, ?, ?, ?)`,
-    [c.id, c.taskId, c.at, c.createdAt, c.deletedAt ?? null]
+    `INSERT OR REPLACE INTO completions (id, taskId, at, note, createdAt, deletedAt)
+     VALUES (?, ?, ?, ?, ?, ?)`,
+    [c.id, c.taskId, c.at, c.note ?? null, c.createdAt, c.deletedAt ?? null]
   );
 }
 

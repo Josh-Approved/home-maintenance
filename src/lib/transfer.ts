@@ -11,6 +11,7 @@ import { exportEnvelope, pickEnvelope } from './backup';
 import {
   type MaintenanceTask,
   type Completion,
+  activeCompletions,
   sanitizeImportedTask,
   sanitizeImportedCompletion,
 } from '../data/task';
@@ -27,7 +28,12 @@ export interface HomePayload {
 }
 
 export async function exportData(payload: HomePayload): Promise<void> {
-  await exportEnvelope(APP_SLUG, EXPORT_VERSION, payload);
+  // An undone completion stays in memory as a tombstone until the next launch;
+  // it is not part of the user's history, so it never goes into their file.
+  await exportEnvelope(APP_SLUG, EXPORT_VERSION, {
+    ...payload,
+    completions: activeCompletions(payload.completions),
+  });
 }
 
 /** Pure sanitizer — parse an untrusted payload into safe, freshly-minted

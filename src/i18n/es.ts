@@ -22,6 +22,7 @@ const es = {
     done: 'Hecha',
     doneToast: 'Marcada como hecha',
     undo: 'Deshacer',
+    addNote: 'Añadir nota',
     dueToday: 'Vence hoy',
     dueInDays: 'Vence en {days} días',
     dueTomorrow: 'Vence mañana',
@@ -126,6 +127,18 @@ const es = {
     dayEarlier: 'Un día antes',
     dayLater: 'Un día después',
     nextDue: 'Próxima: {date}',
+  },
+  history: {
+    add: 'Añadir una entrada anterior',
+    titleEdit: 'Entrada del historial',
+    titleNew: 'Añadir una entrada anterior',
+    note: 'Nota (opcional)',
+    notePlaceholder: 'Lo que hiciste, encontraste o notaste esta vez',
+    doneOn: 'Hecha el',
+    delete: 'Eliminar entrada',
+    deleteConfirmTitle: '¿Eliminar esta entrada?',
+    deleteConfirmBody:
+      'Se quita del historial de esta tarea, con su nota. La próxima fecha se calcula con las entradas que quedan.',
   },
   setup: {
     title: 'Configura tus tareas',

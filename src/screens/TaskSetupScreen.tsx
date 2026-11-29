@@ -104,6 +104,14 @@ export default function TaskSetupScreen({ navigation, route }: Props) {
 
   return (
     <SafeAreaView style={s.safe} edges={['top', 'left', 'right', 'bottom']}>
+      {/* While the last-done pane is up, the screen beneath is hidden from
+          screen readers (canon: hub-and-spoke panes contain focus), so the
+          pane's Done and this screen's Done are never both reachable. */}
+      <View
+        style={s.hub}
+        accessibilityElementsHidden={lastDoneFor != null}
+        importantForAccessibility={lastDoneFor != null ? 'no-hide-descendants' : 'auto'}
+      >
       <ScreenHeader title={t('setup.title')} onBack={() => navigation.goBack()} />
 
       <ScrollView contentContainerStyle={s.body}>
@@ -172,12 +180,14 @@ export default function TaskSetupScreen({ navigation, route }: Props) {
       <View style={s.doneHolder}>
         <Pressable
           onPress={() => navigation.goBack()}
+          testID="setup-done"
           accessibilityRole="button"
           accessibilityLabel={t('setup.done')}
           style={({ pressed }) => [s.doneBar, pressed && s.pressed]}
         >
           <Text style={s.doneText}>{t('setup.done')}</Text>
         </Pressable>
+      </View>
       </View>
 
       <LastDoneSheet
@@ -195,6 +205,7 @@ export default function TaskSetupScreen({ navigation, route }: Props) {
 function makeStyles(c: Colors) {
   return StyleSheet.create({
     safe: { flex: 1, backgroundColor: c.bg },
+    hub: { flex: 1 },
     pressed: { opacity: 0.6 },
     body: { ...boundedContent, paddingHorizontal: space.s6, paddingBottom: space.s9 },
     subtitle: { ...ty.sm, fontFamily: fontFamily.sans, color: c.fgMuted, paddingTop: space.s3 },

@@ -63,6 +63,18 @@ import { useTasksStore } from '../../store/tasks';
 
 const navigation = { navigate: jest.fn(), goBack: jest.fn() };
 
+/** True when the funding footer's list cell grows into the leftover height
+ *  and pins its content to the end — the only way a FlatList/SectionList
+ *  footer reaches the bottom of a short list (home-maintenance-20261129-2). */
+function footerPinnedToBottom(el: { parent: unknown; props: { style?: unknown } } | null): boolean {
+  const { StyleSheet } = require('react-native');
+  for (let n = el; n; n = n.parent as typeof el) {
+    const st = StyleSheet.flatten(n.props?.style) ?? {};
+    if (st.flexGrow === 1 && st.justifyContent === 'flex-end') return true;
+  }
+  return false;
+}
+
 function renderDue() {
   return render(
     <SafeAreaProvider initialMetrics={METRICS}>
@@ -100,6 +112,15 @@ describe('DueScreen', () => {
     expect(screen.queryByRole('button', { name: 'Add common tasks' })).toBeNull();
   });
 
+  it('keeps the support footer at the bottom when only a few tasks are due', async () => {
+    useTasksStore
+      .getState()
+      .addTask({ name: 'Clean gutters', category: 'exterior', intervalDays: 180, anchorAt: Date.now() - 200 * 86400000 });
+    await renderDue();
+
+    expect(footerPinnedToBottom(screen.getByRole('button', { name: 'Support' }) as never)).toBe(true);
+  });
+
   it('undoes a completion for real, not just the bar', async () => {
     const id = useTasksStore
       .getState()
@@ -121,6 +142,25 @@ describe('DueScreen', () => {
         .toHaveLength(0)
     );
     expect(screen.queryByRole('button', { name: 'Undo' })).toBeNull();
+  });
+
+  it('opens the entry it just recorded when Add note is pressed', async () => {
+    const id = useTasksStore
+      .getState()
+      .addTask({ name: 'Descale coffee machine', category: 'appliances', intervalDays: 60 });
+    const user = userEvent.setup({ delay: 0 });
+    await renderDue();
+
+    await user.press(screen.getByRole('button', { name: 'Done: Descale coffee machine' }));
+    const entry = useTasksStore.getState().completions[0];
+
+    await user.press(await screen.findByRole('button', { name: 'Add note' }));
+
+    // The note belongs to THIS occasion, so the editor has to be told which
+    // entry, not just which task; and the done itself must stay recorded.
+    expect(navigation.navigate).toHaveBeenCalledWith('TaskEdit', { taskId: id, entryId: entry.id });
+    expect(useTasksStore.getState().completions.filter((c) => !c.deletedAt)).toHaveLength(1);
+    expect(screen.queryByRole('button', { name: 'Add note' })).toBeNull();
   });
 
   it('marks a task done from its own circle, and only that task', async () => {

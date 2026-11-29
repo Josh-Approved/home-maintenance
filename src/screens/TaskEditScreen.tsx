@@ -5,28 +5,30 @@
  * row that opens its own focused sheet (the hub-and-spoke pattern), so the
  * hub always reads as a receipt of the current state. Turning the reminder on
  * is the app's ONLY notification-permission ask, in context. Editing also
- * shows the completion history; delete confirms and is reachable identically
- * on both platforms (Alert.alert, never ActionSheetIOS).
+ * shows the history; each entry opens its own spoke (note, date, delete) and
+ * a past service can be logged by hand. Delete confirms and is reachable
+ * identically on both platforms (Alert.alert, never ActionSheetIOS).
  */
 
 import React, { useState } from 'react';
 import { View, Text, TextInput, Pressable, ScrollView, Switch, Alert, StyleSheet } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { Check, CircleCheck } from 'lucide-react-native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import type { RootStackParamList } from '../../App';
 import { useTasksStore } from '../store/tasks';
 import { useAppliancesStore } from '../store/appliances';
-import { completionsFor, lastDoneAt } from '../data/task';
+import { completionsFor, lastDoneAt, type Completion } from '../data/task';
 import { LIBRARY, type CategoryId } from '../data/library';
 import { intervalText } from '../lib/format';
 import { optInToReminders } from '../lib/reminderAdapter';
-import { ScreenHeader } from '../components/ScreenHeader';
+import { ScreenHeader, HeaderDoneButton } from '../components/ScreenHeader';
 import { DrilldownRow } from '../components/DrilldownRow';
 import { CategorySheet } from '../components/CategorySheet';
 import { IntervalSheet } from '../components/IntervalSheet';
 import { ApplianceSheet } from '../components/ApplianceSheet';
 import { LastDoneSheet } from '../components/LastDoneSheet';
+import { HistoryEntrySheet } from '../components/HistoryEntrySheet';
+import { HistoryList } from '../components/HistoryList';
 import { ReminderSheet, reminderSummary } from '../components/ReminderSheet';
 import { t, formatDate } from '../i18n';
 import {
@@ -42,12 +44,12 @@ import {
 } from '../theme';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'TaskEdit'>;
-type SheetId = 'category' | 'interval' | 'appliance' | 'lastDone' | 'reminderTiming' | null;
+type SheetId = 'category' | 'interval' | 'appliance' | 'lastDone' | 'reminderTiming' | 'entry' | null;
 
 export default function TaskEditScreen({ navigation, route }: Props) {
   const { c } = useTheme();
   const s = makeStyles(c);
-  const { taskId, applianceId: prelinkedApplianceId } = route.params ?? {};
+  const { taskId, applianceId: prelinkedApplianceId, entryId } = route.params ?? {};
 
   const tasks = useTasksStore((st) => st.tasks);
   const completions = useTasksStore((st) => st.completions);
@@ -76,12 +78,21 @@ export default function TaskEditScreen({ navigation, route }: Props) {
     existing ? existing.reminderRepeatCount : 3
   );
   const [note, setNote] = useState(existing?.note ?? '');
-  /** Draft last-done date; applied on save so backing out abandons it. */
-  const [lastDone, setLastDoneDraft] = useState<number | null>(existingLastDone);
-  const [sheet, setSheet] = useState<SheetId>(null);
+  /** Draft last-done date, applied on save. undefined = untouched, so the row
+   *  follows live history edits instead of reverting them on Save. */
+  const [lastDoneDraft, setLastDoneDraft] = useState<number | null | undefined>(undefined);
+  const lastDone = lastDoneDraft === undefined ? existingLastDone : lastDoneDraft;
+  const history = existing ? completionsFor(existing.id, completions) : [];
+  /** Entry open in the history spoke (null = new past entry); a snapshot so
+   *  the pane keeps its title while sliding out. Due's "Add note" opens it. */
+  const [entryTarget, setEntryTarget] = useState<Completion | null>(
+    () => (entryId ? history.find((h) => h.id === entryId) ?? null : null)
+  );
+  const [sheet, setSheet] = useState<SheetId>(() =>
+    entryId && history.some((h) => h.id === entryId) ? 'entry' : null
+  );
 
   const valid = name.trim().length > 0;
-  const history = existing ? completionsFor(existing.id, completions) : [];
   const linkedAppliance = applianceId ? appliances.find((a) => a.id === applianceId) : undefined;
   const suggestedAppliance = existing?.libraryId
     ? LIBRARY.find((item) => item.id === existing.libraryId)?.appliance
@@ -119,12 +130,19 @@ export default function TaskEditScreen({ navigation, route }: Props) {
     };
     if (existing) {
       updateTask(existing.id, fields);
-      if (lastDone != null && lastDone !== existingLastDone) setLastDone(existing.id, lastDone);
+      if (lastDoneDraft != null && lastDoneDraft !== existingLastDone) {
+        setLastDone(existing.id, lastDoneDraft);
+      }
     } else {
       const id = addTask(fields);
       if (lastDone != null) markDone(id, lastDone);
     }
     navigation.goBack();
+  };
+
+  const openEntry = (entry: Completion | null) => {
+    setEntryTarget(entry);
+    setSheet('entry');
   };
 
   const onDelete = () => {
@@ -152,17 +170,7 @@ export default function TaskEditScreen({ navigation, route }: Props) {
       <ScreenHeader
         title={existing ? t('edit.titleEdit') : t('edit.titleNew')}
         onBack={() => navigation.goBack()}
-        right={
-          <Pressable
-            onPress={onSave}
-            disabled={!valid}
-            accessibilityRole="button"
-            accessibilityLabel={t('edit.save')}
-            style={({ pressed }) => [s.saveBtn, pressed && s.pressed, !valid && s.disabled]}
-          >
-            <Check size={20} color={c.inkButtonText} strokeWidth={2.5} />
-          </Pressable>
-        }
+        right={<HeaderDoneButton onPress={onSave} disabled={!valid} />}
       />
 
       <ScrollView contentContainerStyle={s.body} keyboardShouldPersistTaps="handled">
@@ -241,17 +249,10 @@ export default function TaskEditScreen({ navigation, route }: Props) {
           textAlignVertical="top"
         />
 
-        {existing && history.length > 0 ? (
+        {existing ? (
           <>
             <Text style={s.label}>{t('edit.history')}</Text>
-            {history.map((h) => (
-              <View key={h.id} style={s.historyRow}>
-                <CircleCheck size={16} color={c.success} strokeWidth={1.5} />
-                <Text style={s.historyDate}>
-                  {formatDate(h.at, { year: 'numeric', month: 'short', day: 'numeric' })}
-                </Text>
-              </View>
-            ))}
+            <HistoryList history={history} onOpen={openEntry} />
           </>
         ) : null}
 
@@ -299,6 +300,16 @@ export default function TaskEditScreen({ navigation, route }: Props) {
         onClose={() => setSheet(null)}
         onPick={setLastDoneDraft}
       />
+      {existing ? (
+        <HistoryEntrySheet
+          visible={sheet === 'entry'}
+          taskId={existing.id}
+          entry={entryTarget}
+          intervalDays={intervalDays}
+          history={history}
+          onClose={() => setSheet(null)}
+        />
+      ) : null}
       <ReminderSheet
         visible={sheet === 'reminderTiming'}
         leadDays={reminderLeadDays}
@@ -321,15 +332,6 @@ function makeStyles(c: Colors) {
     safe: { flex: 1, backgroundColor: c.bg },
     hub: { flex: 1 },
     pressed: { opacity: 0.6 },
-    disabled: { opacity: 0.4 },
-    saveBtn: {
-      width: target.min,
-      height: target.min,
-      borderRadius: radius.md,
-      backgroundColor: c.inkButton,
-      alignItems: 'center',
-      justifyContent: 'center',
-    },
     body: { ...boundedContent, paddingHorizontal: space.s6, paddingBottom: space.s9, gap: space.s3 },
     label: {
       ...ty.xs,
@@ -364,15 +366,6 @@ function makeStyles(c: Colors) {
     reminderText: { flex: 1, gap: 2 },
     reminderTitle: { ...ty.base, fontFamily: fontFamily.sans, color: c.fg },
     reminderHint: { ...ty.sm, fontFamily: fontFamily.sans, color: c.fgMuted },
-    historyRow: {
-      flexDirection: 'row',
-      alignItems: 'center',
-      gap: space.s3,
-      minHeight: 32,
-      borderBottomWidth: hairline,
-      borderBottomColor: c.hairline,
-    },
-    historyDate: { ...ty.sm, fontFamily: fontFamily.sans, color: c.fgMuted },
     deleteBtn: {
       marginTop: space.s7,
       minHeight: target.min,
