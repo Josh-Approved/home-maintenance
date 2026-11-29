@@ -36,7 +36,7 @@ if (!QA_MODE) {
 
 export type RootStackParamList = {
   Tabs: undefined;
-  TaskEdit: { taskId?: string; applianceId?: string };
+  TaskEdit: { taskId?: string; applianceId?: string; entryId?: string };
   LibraryPicker: undefined;
   TaskSetup: { taskIds: string[] };
   ApplianceEdit: { applianceId?: string };

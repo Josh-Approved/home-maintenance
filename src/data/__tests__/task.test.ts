@@ -19,6 +19,8 @@ import {
   daysBetween,
   tasksForAppliance,
   withLastDoneAt,
+  withEntryEdited,
+  cleanNote,
   sanitizeImportedTask,
   sanitizeImportedCompletion,
   type MaintenanceTask,
@@ -254,6 +256,59 @@ describe('last-done editing (withLastDoneAt)', () => {
     const otherDone = makeCompletion('t-other', NOW - 5 * DAY);
     const { completions } = withLastDoneAt(t.id, [otherDone], NOW - 1 * DAY);
     expect(lastDoneAt('t-other', completions)).toBe(NOW - 5 * DAY);
+  });
+});
+
+describe('history entries (notes, corrections, removals)', () => {
+  it('keeps a note only if it has something in it', () => {
+    expect(cleanNote('  descaled, nozzle was clogged  ')).toBe('descaled, nozzle was clogged');
+    expect(cleanNote('   ')).toBeUndefined();
+    expect(cleanNote(undefined)).toBeUndefined();
+    expect(makeCompletion('t1', NOW, '\n ').note).toBeUndefined();
+    expect(makeCompletion('t1', NOW, ' new gasket ').note).toBe('new gasket');
+  });
+
+  it('writes a note on one entry and leaves its date and siblings alone', () => {
+    const a = makeCompletion('t1', NOW - 90 * DAY);
+    const b = makeCompletion('t1', NOW - 10 * DAY);
+    const got = withEntryEdited([a, b], a.id, { note: 'Found a slow leak at the valve' });
+    expect(got!.changed).toMatchObject({ id: a.id, at: a.at, note: 'Found a slow leak at the valve' });
+    expect(got!.completions.find((c) => c.id === b.id)).toBe(b);
+  });
+
+  it('clears a note with an empty string rather than storing a blank', () => {
+    const a = makeCompletion('t1', NOW, 'old note');
+    const got = withEntryEdited([a], a.id, { note: '  ' });
+    expect(got!.changed.note).toBeUndefined();
+    expect('note' in got!.changed).toBe(false);
+  });
+
+  it('moves an entry to a corrected date, and the schedule follows it', () => {
+    const t = task({ intervalDays: 30 });
+    const a = makeCompletion(t.id, NOW);
+    const got = withEntryEdited([a], a.id, { at: NOW - 12 * DAY });
+    expect(dueAt(t, got!.completions)).toBe(startOfDay(NOW - 12 * DAY) + 30 * DAY);
+  });
+
+  it('refuses to edit an entry that was undone or never existed', () => {
+    const undone = { ...makeCompletion('t1', NOW), deletedAt: NOW };
+    expect(withEntryEdited([undone], undone.id, { note: 'x' })).toBeNull();
+    expect(withEntryEdited([], 'c-ghost', { at: NOW })).toBeNull();
+  });
+
+  it('removing the latest entry hands the due date back to the one before it', () => {
+    const t = task({ intervalDays: 30 });
+    const real = makeCompletion(t.id, NOW - 10 * DAY);
+    const misTap = makeCompletion(t.id, NOW);
+    const after = [real, misTap].filter((c) => c.id !== misTap.id);
+    expect(dueAt(t, after)).toBe(startOfDay(NOW - 10 * DAY) + 30 * DAY);
+  });
+
+  it('imports carry the entry note but never bring back a deleted entry', () => {
+    const ok = sanitizeImportedCompletion({ at: NOW, note: ' Replaced anode rod ' }, 't-new');
+    expect(ok!.note).toBe('Replaced anode rod');
+    expect(sanitizeImportedCompletion({ at: NOW, note: 42 }, 't-new')!.note).toBeUndefined();
+    expect(sanitizeImportedCompletion({ at: NOW, deletedAt: NOW }, 't-new')).toBeNull();
   });
 });
 

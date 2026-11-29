@@ -22,6 +22,7 @@ const de = {
     done: 'Erledigt',
     doneToast: 'Als erledigt markiert',
     undo: 'Rückgängig',
+    addNote: 'Notiz hinzufügen',
     dueToday: 'Heute fällig',
     dueInDays: 'Fällig in {days} Tagen',
     dueTomorrow: 'Morgen fällig',
@@ -126,6 +127,18 @@ const de = {
     dayEarlier: 'Einen Tag früher',
     dayLater: 'Einen Tag später',
     nextDue: 'Nächste Fälligkeit: {date}',
+  },
+  history: {
+    add: 'Früheren Eintrag hinzufügen',
+    titleEdit: 'Verlaufseintrag',
+    titleNew: 'Früheren Eintrag hinzufügen',
+    note: 'Notiz (optional)',
+    notePlaceholder: 'Was du diesmal gemacht, gefunden oder bemerkt hast',
+    doneOn: 'Erledigt am',
+    delete: 'Eintrag löschen',
+    deleteConfirmTitle: 'Diesen Eintrag löschen?',
+    deleteConfirmBody:
+      'Er verschwindet samt Notiz aus dem Verlauf dieser Aufgabe. Die nächste Fälligkeit richtet sich nach den übrigen Einträgen.',
   },
   setup: {
     title: 'Aufgaben einrichten',

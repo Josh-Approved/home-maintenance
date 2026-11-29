@@ -22,6 +22,7 @@ const it = {
     done: 'Fatto',
     doneToast: 'Segnata come fatta',
     undo: 'Annulla',
+    addNote: 'Aggiungi nota',
     dueToday: 'Scade oggi',
     dueInDays: 'Scade tra {days} giorni',
     dueTomorrow: 'Scade domani',
@@ -126,6 +127,18 @@ const it = {
     dayEarlier: 'Un giorno prima',
     dayLater: 'Un giorno dopo',
     nextDue: 'Prossima scadenza: {date}',
+  },
+  history: {
+    add: 'Aggiungi una voce passata',
+    titleEdit: 'Voce della cronologia',
+    titleNew: 'Aggiungi una voce passata',
+    note: 'Nota (facoltativa)',
+    notePlaceholder: 'Cosa hai fatto, trovato o notato questa volta',
+    doneOn: 'Fatta il',
+    delete: 'Elimina voce',
+    deleteConfirmTitle: 'Eliminare questa voce?',
+    deleteConfirmBody:
+      'Viene tolta dalla cronologia di questa attività, nota compresa. La prossima scadenza si calcola dalle voci rimaste.',
   },
   setup: {
     title: 'Configura le tue attività',

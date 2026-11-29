@@ -20,6 +20,7 @@ import {
   makeCompletion,
   completionsFor,
   withLastDoneAt,
+  withEntryEdited,
 } from '../data/task';
 import type { LibraryTask } from '../data/library';
 import { putTombstone } from '../storage/kv';
@@ -59,13 +60,22 @@ interface TasksState {
   updateTask: (id: string, edits: TaskEdits) => void;
   deleteTask: (id: string) => void;
 
-  /** One-tap done: stamps a completion (backdatable) and rolls the schedule. */
-  markDone: (taskId: string, at?: number) => void;
+  /** One-tap done: stamps a completion (backdatable, optionally with a note)
+   *  and rolls the schedule. Also how a forgotten past service is logged.
+   *  Returns the new entry's id so the caller can offer "Add note". */
+  markDone: (taskId: string, at?: number, note?: string) => string;
   /** Set or correct when this task was last serviced: moves the latest
    *  completion to `at`, or records one if the task was never done. */
   setLastDone: (taskId: string, at: number) => void;
   /** Undo the most recent completion (tombstone — the history stays honest). */
   undoLastDone: (taskId: string) => void;
+  /** Correct one history entry: its date, its note, or both. `note: ''`
+   *  clears the note. A date change re-rolls the schedule. */
+  updateEntry: (id: string, edits: { at?: number; note?: string }) => void;
+  /** Remove one history entry the user didn't mean to keep (an accidental
+   *  done, a duplicate). Gone for real, note included: hard delete plus a
+   *  tombstone (canon § Backup #5), the same path a deleted task takes. */
+  deleteEntry: (id: string) => void;
 
   importData: (tasks: MaintenanceTask[], completions: Completion[]) => number;
 }
@@ -149,17 +159,31 @@ export const useTasksStore = create<TasksState>()((set, get) => ({
   },
 
   deleteTask: (id) => {
-    set((s) => ({ tasks: s.tasks.filter((t) => t.id !== id) }));
+    // "Its history goes with it" (the confirm copy): the task's entries, and
+    // any notes on them, are removed too rather than left orphaned in the DB.
+    const history = get().completions.filter((c) => c.taskId === id);
+    const now = Date.now();
+    set((s) => ({
+      tasks: s.tasks.filter((t) => t.id !== id),
+      completions: s.completions.filter((c) => c.taskId !== id),
+    }));
     hardDelete('tasks', id).catch((err) => console.warn('home-maintenance: failed to delete', err));
-    putTombstone(id, Date.now()).catch(() => {});
+    putTombstone(id, now).catch(() => {});
+    for (const c of history) {
+      hardDelete('completions', c.id).catch((err) =>
+        console.warn('home-maintenance: failed to delete history entry', err)
+      );
+      putTombstone(c.id, now).catch(() => {});
+    }
     syncAppReminders(get().tasks, get().completions);
   },
 
-  markDone: (taskId, at) => {
-    const completion = makeCompletion(taskId, at);
+  markDone: (taskId, at, note) => {
+    const completion = makeCompletion(taskId, at, note);
     set((s) => ({ completions: [completion, ...s.completions] }));
     persistCompletion(completion);
     syncAppReminders(get().tasks, get().completions);
+    return completion.id;
   },
 
   setLastDone: (taskId, at) => {
@@ -175,6 +199,24 @@ export const useTasksStore = create<TasksState>()((set, get) => ({
     const dead = { ...latest, deletedAt: Date.now() };
     set((s) => ({ completions: s.completions.map((c) => (c.id === latest.id ? dead : c)) }));
     persistCompletion(dead);
+    syncAppReminders(get().tasks, get().completions);
+  },
+
+  updateEntry: (id, edits) => {
+    const result = withEntryEdited(get().completions, id, edits);
+    if (!result) return;
+    set({ completions: result.completions });
+    persistCompletion(result.changed);
+    if (edits.at !== undefined) syncAppReminders(get().tasks, get().completions);
+  },
+
+  deleteEntry: (id) => {
+    if (!get().completions.some((c) => c.id === id)) return;
+    set((s) => ({ completions: s.completions.filter((c) => c.id !== id) }));
+    hardDelete('completions', id).catch((err) =>
+      console.warn('home-maintenance: failed to delete history entry', err)
+    );
+    putTombstone(id, Date.now()).catch(() => {});
     syncAppReminders(get().tasks, get().completions);
   },
 

@@ -123,6 +123,25 @@ describe('DueScreen', () => {
     expect(screen.queryByRole('button', { name: 'Undo' })).toBeNull();
   });
 
+  it('opens the entry it just recorded when Add note is pressed', async () => {
+    const id = useTasksStore
+      .getState()
+      .addTask({ name: 'Descale coffee machine', category: 'appliances', intervalDays: 60 });
+    const user = userEvent.setup({ delay: 0 });
+    await renderDue();
+
+    await user.press(screen.getByRole('button', { name: 'Done: Descale coffee machine' }));
+    const entry = useTasksStore.getState().completions[0];
+
+    await user.press(await screen.findByRole('button', { name: 'Add note' }));
+
+    // The note belongs to THIS occasion, so the editor has to be told which
+    // entry, not just which task; and the done itself must stay recorded.
+    expect(navigation.navigate).toHaveBeenCalledWith('TaskEdit', { taskId: id, entryId: entry.id });
+    expect(useTasksStore.getState().completions.filter((c) => !c.deletedAt)).toHaveLength(1);
+    expect(screen.queryByRole('button', { name: 'Add note' })).toBeNull();
+  });
+
   it('marks a task done from its own circle, and only that task', async () => {
     const store = useTasksStore.getState();
     const gutters = store.addTask({ name: 'Clean gutters', category: 'exterior', intervalDays: 180 });

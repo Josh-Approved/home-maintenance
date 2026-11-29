@@ -23,6 +23,7 @@ const ja = {
     done: '完了',
     doneToast: '完了にしました',
     undo: '元に戻す',
+    addNote: 'メモを追加',
     dueToday: '今日が期限',
     dueInDays: '期限まで{days}日',
     dueTomorrow: '明日が期限',
@@ -127,6 +128,18 @@ const ja = {
     dayEarlier: '1日前へ',
     dayLater: '1日後へ',
     nextDue: '次の期限: {date}',
+  },
+  history: {
+    add: '過去の記録を追加',
+    titleEdit: '履歴の記録',
+    titleNew: '過去の記録を追加',
+    note: 'メモ (任意)',
+    notePlaceholder: '今回やったこと、見つけたこと、気づいたこと',
+    doneOn: '実施日',
+    delete: '記録を削除',
+    deleteConfirmTitle: 'この記録を削除しますか?',
+    deleteConfirmBody:
+      'メモも含めて、このタスクの履歴から削除されます。次の予定日は残りの記録から計算し直します。',
   },
   setup: {
     title: 'タスクの設定',

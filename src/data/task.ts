@@ -57,8 +57,10 @@ export interface MaintenanceTask {
 export interface Completion {
   id: string;
   taskId: string;
-  /** When the work was done (ms). Backdatable. */
+  /** When the work was done (ms). Backdatable, and editable afterwards. */
   at: number;
+  /** What the user did, found, or noticed on this occasion. Optional. */
+  note?: string;
   createdAt: number;
   deletedAt?: number;
 }
@@ -121,9 +123,19 @@ export function makeTask(
   };
 }
 
-export function makeCompletion(taskId: string, at?: number): Completion {
+/** A note is kept only if it has something in it: trimmed, and an empty
+ *  string is no note at all (undefined), never a stored blank. */
+export function cleanNote(note: string | null | undefined): string | undefined {
+  const trimmed = typeof note === 'string' ? note.trim() : '';
+  return trimmed ? trimmed : undefined;
+}
+
+export function makeCompletion(taskId: string, at?: number, note?: string): Completion {
   const now = Date.now();
-  return { id: makeId('c'), taskId, at: at ?? now, createdAt: now };
+  const c: Completion = { id: makeId('c'), taskId, at: at ?? now, createdAt: now };
+  const kept = cleanNote(note);
+  if (kept) c.note = kept;
+  return c;
 }
 
 export function activeTasks(tasks: MaintenanceTask[]): MaintenanceTask[] {
@@ -219,6 +231,30 @@ export function withLastDoneAt(
   };
 }
 
+/** One history entry corrected in place: a new date, a new note, or both.
+ *  `note: ''` clears the note. Returns null when the id is not an active
+ *  entry (already deleted, or never existed), so a stale screen can't
+ *  resurrect a removed record. */
+export function withEntryEdited(
+  completions: Completion[],
+  id: string,
+  edits: { at?: number; note?: string }
+): { completions: Completion[]; changed: Completion } | null {
+  const target = completions.find((c) => c.id === id && c.deletedAt == null);
+  if (!target) return null;
+  const changed: Completion = { ...target };
+  if (edits.at !== undefined && Number.isFinite(edits.at)) changed.at = edits.at;
+  if (edits.note !== undefined) {
+    const kept = cleanNote(edits.note);
+    if (kept) changed.note = kept;
+    else delete changed.note;
+  }
+  return {
+    completions: completions.map((c) => (c.id === id ? changed : c)),
+    changed,
+  };
+}
+
 /** Tasks linked to an appliance, for the appliance detail screen. */
 export function tasksForAppliance(
   applianceId: string,
@@ -259,10 +295,13 @@ export function sanitizeImportedTask(
 }
 
 /** Coerce one untrusted parsed completion; `taskId` must already be remapped
- *  to a live task id by the caller. */
+ *  to a live task id by the caller. An entry the user deleted (it carries a
+ *  `deletedAt`) stays deleted: importing it would bring back a record they
+ *  removed. The per-entry note travels with it. */
 export function sanitizeImportedCompletion(raw: unknown, taskId: string): Completion | null {
   if (!raw || typeof raw !== 'object') return null;
   const r = raw as Record<string, unknown>;
   if (typeof r.at !== 'number' || !Number.isFinite(r.at)) return null;
-  return makeCompletion(taskId, r.at);
+  if (r.deletedAt != null) return null;
+  return makeCompletion(taskId, r.at, typeof r.note === 'string' ? r.note : undefined);
 }

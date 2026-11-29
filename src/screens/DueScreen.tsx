@@ -1,7 +1,9 @@
 /**
  * Due — the landing tab: what needs doing, most urgent first. One tap on the
  * circle marks a task done (the schedule rolls itself); a quiet inline bar
- * offers Undo for a few seconds after. Overdue / due-soon / upcoming sections
+ * offers Undo for a few seconds after, plus Add note, which opens that
+ * history entry so what was done or found that time can be written down
+ * while it's fresh. Overdue / due-soon / upcoming sections
  * come straight from the trust core, so the order here is the tested order.
  */
 
@@ -63,7 +65,9 @@ export default function DueScreen({ navigation }: Props) {
   const markDone = useTasksStore((st) => st.markDone);
   const undoLastDone = useTasksStore((st) => st.undoLastDone);
 
-  const [undoFor, setUndoFor] = useState<{ id: string; name: string } | null>(null);
+  const [undoFor, setUndoFor] = useState<{ id: string; name: string; entryId: string } | null>(
+    null
+  );
   // The undo bar's accessibilityLiveRegion covers TalkBack only; VoiceOver
   // needs an explicit announcement or a marked-done task passes silently.
   useEffect(() => {
@@ -82,8 +86,8 @@ export default function DueScreen({ navigation }: Props) {
 
   const onDone = useCallback(
     (sched: TaskSchedule) => {
-      markDone(sched.task.id);
-      setUndoFor({ id: sched.task.id, name: sched.task.name });
+      const entryId = markDone(sched.task.id);
+      setUndoFor({ id: sched.task.id, name: sched.task.name, entryId });
       if (undoTimer.current) clearTimeout(undoTimer.current);
       undoTimer.current = setTimeout(() => setUndoFor(null), 6000);
     },
@@ -96,6 +100,13 @@ export default function DueScreen({ navigation }: Props) {
     setUndoFor(null);
     if (undoTimer.current) clearTimeout(undoTimer.current);
   }, [undoFor, undoLastDone]);
+
+  const onAddNote = useCallback(() => {
+    if (!undoFor) return;
+    navigation.navigate('TaskEdit', { taskId: undoFor.id, entryId: undoFor.entryId });
+    setUndoFor(null);
+    if (undoTimer.current) clearTimeout(undoTimer.current);
+  }, [undoFor, navigation]);
 
   const all = schedules(tasks, completions, Date.now());
   const sections = SECTION_ORDER.map((state) => ({
@@ -182,6 +193,15 @@ export default function DueScreen({ navigation }: Props) {
           <Text style={s.undoText} numberOfLines={2}>
             {t('due.doneToast')}: {undoFor.name}
           </Text>
+          <Pressable
+            onPress={onAddNote}
+            hitSlop={8}
+            accessibilityRole="button"
+            accessibilityLabel={t('due.addNote')}
+            style={({ pressed }) => [s.undoBtn, pressed && s.pressed]}
+          >
+            <Text style={s.undoBtnText}>{t('due.addNote')}</Text>
+          </Pressable>
           <Pressable
             onPress={onUndo}
             hitSlop={8}
