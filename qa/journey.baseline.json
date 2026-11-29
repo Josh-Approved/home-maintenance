@@ -1,19 +1,19 @@
 {
   "anchors": {
     "due-title": {
-      "text": "Due, tab, 1 of 4",
+      "text": "Due",
       "id": "tab-due"
     },
     "tasks-tab": {
-      "text": "Tasks, tab, 2 of 4",
+      "text": "Tasks",
       "id": "tab-tasks"
     },
     "appliances-tab": {
-      "text": "Appliances, tab, 3 of 4",
+      "text": "Appliances",
       "id": "tab-appliances"
     },
     "me-tab": {
-      "text": "Me, tab, 4 of 4",
+      "text": "Me",
       "id": "tab-me"
     },
     "settings-title": {
