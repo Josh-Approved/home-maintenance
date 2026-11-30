@@ -147,7 +147,7 @@ export default function DueScreen({ navigation }: Props) {
           stickySectionHeadersEnabled={false}
           contentContainerStyle={[s.listContent, s.grow]}
           ListHeaderComponent={
-            allCaughtUp ? <Text style={s.caughtUp}>{t('due.empty')}</Text> : null
+            allCaughtUp ? <Text style={s.caughtUp}>{t('due.empty')}</Text> : undefined
           }
           // The list wraps its footer in a cell of its own; that cell must grow
           // to fill the leftover height, or the footer sits right under the last
