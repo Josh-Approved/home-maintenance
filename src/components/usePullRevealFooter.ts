@@ -85,11 +85,13 @@ import {
   type NativeScrollEvent,
   type NativeSyntheticEvent,
 } from 'react-native';
-import {
-  Gesture,
-  type ComposedGesture,
-  type PanGesture,
-} from 'react-native-gesture-handler';
+import { Gesture } from 'react-native-gesture-handler';
+
+// Typed from the builder itself rather than by name: gesture-handler 3 renamed
+// the builder's types to Legacy* and gave `ComposedGesture` / `PanGesture` to
+// its new hook API, so a named import is wrong on one major or the other.
+type ComposedGesture = ReturnType<typeof Gesture.Simultaneous>;
+type PanGesture = ReturnType<typeof Gesture.Pan>;
 import {
   Easing,
   useReducedMotion,

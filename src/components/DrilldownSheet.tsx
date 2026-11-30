@@ -102,7 +102,7 @@ export function DrilldownSheet({ visible, title, onClose, right, children }: Pro
   // present; a custom pane must do that by hand or VoiceOver/TalkBack focus
   // lands on an arbitrary mid-pane element (defect home-maintenance-20260719-1).
   // Focus the title once the slide-in settles.
-  const titleRef = useRef<Text>(null);
+  const titleRef = useRef<React.ComponentRef<typeof Text>>(null);
   useEffect(() => {
     if (!visible) return;
     const id = setTimeout(() => {
