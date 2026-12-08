@@ -24,6 +24,8 @@ import { optInToReminders } from '../lib/reminderAdapter';
 import { ScreenHeader, HeaderDoneButton } from '../components/ScreenHeader';
 import { DrilldownRow } from '../components/DrilldownRow';
 import { CategorySheet } from '../components/CategorySheet';
+import { categoryLabel } from '../components/CategoryChip';
+import { useCategoriesStore } from '../store/categories';
 import { IntervalSheet } from '../components/IntervalSheet';
 import { ApplianceSheet } from '../components/ApplianceSheet';
 import { LastDoneSheet } from '../components/LastDoneSheet';
@@ -59,6 +61,7 @@ export default function TaskEditScreen({ navigation, route }: Props) {
   const markDone = useTasksStore((st) => st.markDone);
   const setLastDone = useTasksStore((st) => st.setLastDone);
   const appliances = useAppliancesStore((st) => st.appliances);
+  const customCategories = useCategoriesStore((st) => st.categories);
 
   const existing = taskId ? tasks.find((task) => task.id === taskId) : undefined;
   const existingLastDone = existing ? lastDoneAt(existing.id, completions) : null;
@@ -189,7 +192,7 @@ export default function TaskEditScreen({ navigation, route }: Props) {
         <View style={s.rows}>
           <DrilldownRow
             label={t('edit.category')}
-            value={t(`category.${category}`)}
+            value={categoryLabel(category, customCategories)}
             onPress={() => setSheet('category')}
           />
           <DrilldownRow

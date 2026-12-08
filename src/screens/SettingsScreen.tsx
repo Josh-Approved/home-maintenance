@@ -15,6 +15,7 @@ import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import type { RootStackParamList, TabParamList } from '../../App';
 import { useTasksStore } from '../store/tasks';
 import { useAppliancesStore } from '../store/appliances';
+import { useCategoriesStore } from '../store/categories';
 import { exportData, pickAndParseData } from '../lib/transfer';
 import { AboutRow } from '../components/AboutRow';
 import { LanguageSetting } from '../components/LanguageSetting';
@@ -45,31 +46,39 @@ export default function SettingsScreen({ navigation }: Props) {
   const importData = useTasksStore((st) => st.importData);
   const appliances = useAppliancesStore((st) => st.appliances);
   const importAppliances = useAppliancesStore((st) => st.importAppliances);
+  const categories = useCategoriesStore((st) => st.categories);
+  const importCategories = useCategoriesStore((st) => st.importCategories);
   const [status, setStatus] = useState<string | null>(null);
   const [tipVisible, setTipVisible] = useState(false);
   const [notifyHour, pickNotifyHour] = useNotifyHour();
   const [notifyOpen, setNotifyOpen] = useState(false);
 
   const onExport = useCallback(() => {
-    exportData({ tasks, completions, appliances }).catch(() =>
+    exportData({ tasks, completions, appliances, categories }).catch(() =>
       setStatus(t('settings.couldntExport'))
     );
-  }, [tasks, completions, appliances]);
+  }, [tasks, completions, appliances, categories]);
 
   const onImport = useCallback(async () => {
     try {
-      const incoming = await pickAndParseData();
-      if (incoming.tasks.length === 0 && incoming.appliances.length === 0) {
+      const incoming = await pickAndParseData(useCategoriesStore.getState().categories);
+      if (
+        incoming.tasks.length === 0 &&
+        incoming.appliances.length === 0 &&
+        incoming.categories.length === 0
+      ) {
         setStatus(t('settings.nothingImported'));
         return;
       }
+      // Categories first, so no task ever points at one that isn't there yet.
+      importCategories(incoming.categories);
       importAppliances(incoming.appliances);
       importData(incoming.tasks, incoming.completions);
       setStatus(t('settings.importedToast', { count: String(incoming.tasks.length) }));
     } catch {
       setStatus(t('settings.couldntRead'));
     }
-  }, [importData, importAppliances]);
+  }, [importData, importAppliances, importCategories]);
 
   return (
     <SafeAreaView style={s.safe} edges={['top', 'left', 'right', 'bottom']}>

@@ -14,12 +14,17 @@ export const CATEGORIES = [
   'general',
 ] as const;
 
-export type CategoryId = typeof CATEGORIES[number];
+/** One of the nine categories the app ships with (translated labels). */
+export type BuiltInCategoryId = typeof CATEGORIES[number];
+
+/** A task's category: a built-in id, or the id of a category the user made
+ *  (data/category.ts). Custom ids never collide with the built-in words. */
+export type CategoryId = string;
 
 export interface LibraryTask {
   id: string;
   name: string;
-  category: CategoryId;
+  category: BuiltInCategoryId;
   intervalDays: number;
   note?: string;
   /** Canonical name of the appliance this task belongs to, when it has one.
@@ -28,7 +33,7 @@ export interface LibraryTask {
   appliance?: string;
 }
 
-export const CATEGORY_LABEL_KEYS: Record<CategoryId, string> = {
+export const CATEGORY_LABEL_KEYS: Record<BuiltInCategoryId, string> = {
   hvac: 'category.hvac',
   plumbing: 'category.plumbing',
   electrical: 'category.electrical',
