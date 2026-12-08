@@ -95,7 +95,10 @@ export default function CategoriesScreen({ navigation }: Props) {
           // After the prompt has finished closing: iOS drops an alert that
           // tries to present while a Modal is still animating away.
           setTimeout(
-            () => Alert.alert(t('categories.taken', { name: name.trim() }), undefined, [{ text: t('common.gotIt') }]),
+            () =>
+              Alert.alert(t('categories.renameTitle'), t('categories.taken', { name: name.trim() }), [
+                { text: t('common.gotIt') },
+              ]),
             300
           );
         }
