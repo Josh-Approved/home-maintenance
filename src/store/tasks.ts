@@ -22,7 +22,7 @@ import {
   withLastDoneAt,
   withEntryEdited,
 } from '../data/task';
-import type { LibraryTask } from '../data/library';
+import type { CategoryId, LibraryTask } from '../data/library';
 import { putTombstone } from '../storage/kv';
 import { loadAllTasks, loadAllCompletions, saveTask, saveCompletion, hardDelete } from './db';
 import { syncAppReminders } from '../lib/reminderAdapter';
@@ -58,6 +58,11 @@ interface TasksState {
    *  Returns the ids of the tasks actually created, for the setup step. */
   addFromLibrary: (items: (LibraryTask & { applianceId?: string })[]) => string[];
   updateTask: (id: string, edits: TaskEdits) => void;
+  /** Re-file several tasks under one category in a single step (the
+   *  Categories screen's "move tasks here", and a deleted category's tasks
+   *  falling back to General). A category never moves a due date, so no
+   *  reminder resync. */
+  moveTasks: (ids: readonly string[], category: CategoryId) => void;
   deleteTask: (id: string) => void;
 
   /** One-tap done: stamps a completion (backdatable, optionally with a note)
@@ -156,6 +161,21 @@ export const useTasksStore = create<TasksState>()((set, get) => ({
       }),
     }));
     syncAppReminders(get().tasks, get().completions);
+  },
+
+  moveTasks: (ids, category) => {
+    const wanted = new Set(ids);
+    const now = Date.now();
+    const moved: MaintenanceTask[] = [];
+    set((s) => ({
+      tasks: s.tasks.map((t) => {
+        if (!wanted.has(t.id) || t.category === category) return t;
+        const next = { ...t, category, updatedAt: now };
+        moved.push(next);
+        return next;
+      }),
+    }));
+    for (const t of moved) persistTask(t);
   },
 
   deleteTask: (id) => {

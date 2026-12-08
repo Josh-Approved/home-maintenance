@@ -1,7 +1,7 @@
 /**
  * Domain SQLite persistence. Opens the SAME connection the shell's
  * storage/kv.ts owns (one file, one backup unit — canon § Backup Layer 1) and
- * adds the three domain tables. Writes are fire-and-forget; hydrate() is
+ * adds the domain tables. Writes are fire-and-forget; hydrate() is
  * awaited once at app start.
  */
 
@@ -10,6 +10,7 @@ import { type MaintenanceTask, type Completion } from '../data/task';
 import { clampLeadDays, clampRepeatDays, clampRepeatCount } from '../data/reminderPlan';
 import type { Appliance } from '../data/appliance';
 import type { CategoryId } from '../data/library';
+import type { CustomCategory } from '../data/category';
 
 let _ready: Promise<void> | null = null;
 
@@ -54,6 +55,14 @@ async function ensureTables(): Promise<void> {
         createdAt   INTEGER NOT NULL,
         updatedAt   INTEGER NOT NULL,
         deletedAt   INTEGER
+      );
+      CREATE TABLE IF NOT EXISTS categories (
+        id        TEXT PRIMARY KEY NOT NULL,
+        name      TEXT NOT NULL,
+        color     TEXT NOT NULL,
+        createdAt INTEGER NOT NULL,
+        updatedAt INTEGER NOT NULL,
+        deletedAt INTEGER
       );
     `);
     // Additive migrations — installs that predate the reminder-timing columns.
@@ -198,7 +207,38 @@ export async function saveAppliance(a: Appliance): Promise<void> {
   );
 }
 
-const TABLES = { tasks: 'tasks', completions: 'completions', appliances: 'appliances' } as const;
+/** The user's own categories (the nine built-ins live in code, not here). */
+export async function loadAllCategories(): Promise<CustomCategory[]> {
+  await ensureTables();
+  const db = await getDb();
+  const rows = await db.getAllAsync<CustomCategory & { deletedAt: number | null }>(
+    'SELECT * FROM categories WHERE deletedAt IS NULL'
+  );
+  return rows.map((r) => ({
+    id: r.id,
+    name: r.name,
+    color: r.color,
+    createdAt: r.createdAt,
+    updatedAt: r.updatedAt,
+  }));
+}
+
+export async function saveCategory(c: CustomCategory): Promise<void> {
+  await ensureTables();
+  const db = await getDb();
+  await db.runAsync(
+    `INSERT OR REPLACE INTO categories (id, name, color, createdAt, updatedAt, deletedAt)
+     VALUES (?, ?, ?, ?, ?, ?)`,
+    [c.id, c.name, c.color, c.createdAt, c.updatedAt, null]
+  );
+}
+
+const TABLES = {
+  tasks: 'tasks',
+  completions: 'completions',
+  appliances: 'appliances',
+  categories: 'categories',
+} as const;
 
 /** Hard-delete a row (the store writes a tombstone to kv first — canon § Backup #5). */
 export async function hardDelete(table: keyof typeof TABLES, id: string): Promise<void> {

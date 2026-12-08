@@ -224,7 +224,7 @@
     {
       "id": "screens/TaskEditScreen#edit.reminder",
       "label": "edit.reminder",
-      "where": "src/screens/TaskEditScreen.tsx:223",
+      "where": "src/screens/TaskEditScreen.tsx:226",
       "proof": {
         "kind": "rntl",
         "ref": "src/screens/__tests__/TaskEditScreen.component.test.tsx"
@@ -234,7 +234,7 @@
     {
       "id": "screens/TaskEditScreen#edit.delete",
       "label": "edit.delete",
-      "where": "src/screens/TaskEditScreen.tsx:260",
+      "where": "src/screens/TaskEditScreen.tsx:263",
       "proof": {
         "kind": "rntl",
         "ref": "src/screens/__tests__/TaskEditScreen.component.test.tsx"
@@ -244,7 +244,7 @@
     {
       "id": "screens/TasksScreen#tasks.add",
       "label": "tasks.add",
-      "where": "src/screens/TasksScreen.tsx:147",
+      "where": "src/screens/TasksScreen.tsx:158",
       "proof": {
         "kind": "rntl",
         "ref": "src/screens/__tests__/listTabs.component.test.tsx"
@@ -564,7 +564,7 @@
     {
       "id": "screens/TasksScreen#pressable-navigation.navigate",
       "label": "Pressable (dynamic label)",
-      "where": "src/screens/TasksScreen.tsx:122",
+      "where": "src/screens/TasksScreen.tsx:133",
       "proof": {
         "kind": "rntl",
         "ref": "src/screens/__tests__/listTabs.component.test.tsx"
@@ -650,6 +650,76 @@
         "ref": "src/components/__tests__/ScreenHeader.component.test.tsx"
       },
       "note": "Pressable · onPress — the shared header Done pill every editor and multi-field spoke confirms with: presses it and asserts the handler runs, and that a disabled Done does nothing. Each surface’s own Done is also pressed in its screen/sheet test (TaskEdit, ApplianceEdit, IntervalSheet, LastDoneSheet, history entry)."
+    },
+    {
+      "id": "components/CategorySheet#categories.new",
+      "label": "categories.new",
+      "where": "src/components/CategorySheet.tsx:75",
+      "proof": {
+        "kind": "rntl",
+        "ref": "src/screens/__tests__/CategoriesScreen.component.test.tsx"
+      },
+      "note": "Pressable · onPress — presses New category in the task editor's picker, types a name, and asserts the category is made and picked (and that an existing name picks that one instead)"
+    },
+    {
+      "id": "components/MoveTasksSheet#pressable-toggle",
+      "label": "Pressable (dynamic label)",
+      "where": "src/components/MoveTasksSheet.tsx:110",
+      "proof": {
+        "kind": "rntl",
+        "ref": "src/screens/__tests__/CategoriesScreen.component.test.tsx"
+      },
+      "note": "Pressable · onPress · dynamic label — ticks task checkboxes in the move pane and asserts the checked state"
+    },
+    {
+      "id": "components/MoveTasksSheet#move-tasks",
+      "label": "move-tasks",
+      "where": "src/components/MoveTasksSheet.tsx:132",
+      "proof": {
+        "kind": "rntl",
+        "ref": "src/screens/__tests__/CategoriesScreen.component.test.tsx"
+      },
+      "note": "Pressable · onPress — presses Move N tasks and asserts exactly the ticked tasks changed category"
+    },
+    {
+      "id": "screens/CategoriesScreen#pressable-openmove",
+      "label": "Pressable (dynamic label)",
+      "where": "src/screens/CategoriesScreen.tsx:144",
+      "proof": {
+        "kind": "rntl",
+        "ref": "src/screens/__tests__/CategoriesScreen.component.test.tsx"
+      },
+      "note": "Pressable · onPress · dynamic label — presses a category row and asserts the move pane opens listing only tasks not already in it"
+    },
+    {
+      "id": "screens/CategoriesScreen#categories.options",
+      "label": "categories.options",
+      "where": "src/screens/CategoriesScreen.tsx:158",
+      "proof": {
+        "kind": "rntl",
+        "ref": "src/screens/__tests__/CategoriesScreen.component.test.tsx"
+      },
+      "note": "Pressable · onPress — presses a custom category's options and asserts Rename and Delete both work (delete moves its tasks to General)"
+    },
+    {
+      "id": "screens/CategoriesScreen#categories.new",
+      "label": "categories.new",
+      "where": "src/screens/CategoriesScreen.tsx:170",
+      "proof": {
+        "kind": "rntl",
+        "ref": "src/screens/__tests__/CategoriesScreen.component.test.tsx"
+      },
+      "note": "Pressable · onPress — presses New category, names it, and asserts it is made and the move pane opens for it"
+    },
+    {
+      "id": "screens/TasksScreen#categories.open",
+      "label": "categories.open",
+      "where": "src/screens/TasksScreen.tsx:78",
+      "proof": {
+        "kind": "rntl",
+        "ref": "src/screens/__tests__/listTabs.component.test.tsx"
+      },
+      "note": "Pressable · onPress — presses Categories in the Tasks header and asserts it navigates to the Categories screen"
     }
   ]
 }

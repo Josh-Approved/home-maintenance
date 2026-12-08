@@ -1,7 +1,9 @@
 /**
- * Tasks — the full schedule, grouped by category. Rows open the task editor;
- * the + offers the starter library first (custom task lives inside the
- * picker, so both paths are one tap away).
+ * Tasks — the full schedule, grouped by category (the built-ins plus any the
+ * user made). Rows open the task editor; the + offers the starter library
+ * first (custom task lives inside the picker, so both paths are one tap
+ * away). "Categories" in the header is where categories are made, renamed,
+ * deleted, and where tasks are moved between them several at a time.
  */
 
 import React from 'react';
@@ -15,9 +17,8 @@ import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import type { RootStackParamList, TabParamList } from '../../App';
 import { useTasksStore } from '../store/tasks';
 import { activeTasks, lastDoneAt } from '../data/task';
-import { CATEGORIES } from '../data/library';
 import { intervalText } from '../lib/format';
-import { categoryHue } from '../components/CategoryChip';
+import { useCategories } from '../components/CategoryChip';
 import { EmptyState } from '../components/EmptyState';
 import { FundingFooter } from '../components/FundingFooter';
 import { usePullRevealFooter } from '../components/usePullRevealFooter';
@@ -45,13 +46,14 @@ export default function TasksScreen({ navigation }: Props) {
   const [tipVisible, setTipVisible] = React.useState(false);
   const tasks = useTasksStore((st) => st.tasks);
   const completions = useTasksStore((st) => st.completions);
+  const cats = useCategories();
 
   const active = activeTasks(tasks);
-  const sections = CATEGORIES.map((cat) => ({
+  const sections = cats.ordered.map((cat) => ({
     category: cat,
-    title: t(`category.${cat}`),
+    title: cats.label(cat),
     data: active
-      .filter((task) => task.category === cat)
+      .filter((task) => cats.resolve(task.category) === cat)
       .sort((a, b) => a.name.localeCompare(b.name)),
   })).filter((sec) => sec.data.length > 0);
 
@@ -73,6 +75,15 @@ export default function TasksScreen({ navigation }: Props) {
     <SafeAreaView style={s.safe} edges={['top', 'left', 'right']}>
       <View style={s.header}>
         <Text style={s.title}>{t('tasks.title')}</Text>
+        <Pressable
+          onPress={() => navigation.navigate('Categories')}
+          accessibilityRole="button"
+          accessibilityLabel={t('categories.open')}
+          hitSlop={8}
+          style={({ pressed }) => [s.headerAction, pressed && s.pressed]}
+        >
+          <Text style={s.headerActionText}>{t('categories.open')}</Text>
+        </Pressable>
       </View>
 
       {active.length === 0 ? (
@@ -112,7 +123,7 @@ export default function TasksScreen({ navigation }: Props) {
           }
           renderSectionHeader={({ section }) => (
             <View style={s.sectionRow}>
-              <View style={[s.dot, { backgroundColor: categoryHue(section.category) }]} />
+              <View style={[s.dot, { backgroundColor: cats.hue(section.category) }]} />
               <Text style={s.sectionLabel}>{section.title}</Text>
             </View>
           )}
@@ -172,6 +183,8 @@ export function makeStyles(c: Colors) {
       paddingVertical: space.s4,
     },
     title: { ...ty.md, fontFamily: fontFamily.sansSemibold, color: c.fg },
+    headerAction: { minHeight: target.min, justifyContent: 'center', paddingHorizontal: space.s2 },
+    headerActionText: { ...ty.sm, fontFamily: fontFamily.sansSemibold, color: c.fg },
     sectionRow: {
       flexDirection: 'row',
       alignItems: 'center',

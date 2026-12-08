@@ -14,11 +14,13 @@ import { useAppFonts, useTheme, fontFamily } from './src/theme';
 import { AppShell } from './src/shell/AppShell';
 import { useTasksStore } from './src/store/tasks';
 import { useAppliancesStore } from './src/store/appliances';
+import { useCategoriesStore } from './src/store/categories';
 import DueScreen from './src/screens/DueScreen';
 import TasksScreen from './src/screens/TasksScreen';
 import TaskEditScreen from './src/screens/TaskEditScreen';
 import LibraryPickerScreen from './src/screens/LibraryPickerScreen';
 import TaskSetupScreen from './src/screens/TaskSetupScreen';
+import CategoriesScreen from './src/screens/CategoriesScreen';
 import AppliancesScreen from './src/screens/AppliancesScreen';
 import ApplianceEditScreen from './src/screens/ApplianceEditScreen';
 import SettingsScreen from './src/screens/SettingsScreen';
@@ -39,6 +41,7 @@ export type RootStackParamList = {
   TaskEdit: { taskId?: string; applianceId?: string; entryId?: string };
   LibraryPicker: undefined;
   TaskSetup: { taskIds: string[] };
+  Categories: undefined;
   ApplianceEdit: { applianceId?: string };
   Acknowledgements: undefined;
 };
@@ -125,13 +128,16 @@ export default function App() {
   const hydrateTasks = useTasksStore((s) => s.hydrate);
   const appliancesHydrated = useAppliancesStore((s) => s.hydrated);
   const hydrateAppliances = useAppliancesStore((s) => s.hydrate);
+  const categoriesHydrated = useCategoriesStore((s) => s.hydrated);
+  const hydrateCategories = useCategoriesStore((s) => s.hydrate);
 
   useEffect(() => {
     hydrateTasks();
     hydrateAppliances();
-  }, [hydrateTasks, hydrateAppliances]);
+    hydrateCategories();
+  }, [hydrateTasks, hydrateAppliances, hydrateCategories]);
 
-  const ready = fontsLoaded && tasksHydrated && appliancesHydrated;
+  const ready = fontsLoaded && tasksHydrated && appliancesHydrated && categoriesHydrated;
 
   return (
     <AppShell ready={ready} review={REVIEW} launchedAt={LAUNCHED_AT}>
@@ -149,6 +155,11 @@ export default function App() {
         <Stack.Screen
           name="TaskSetup"
           component={TaskSetupScreen}
+          options={{ presentation: 'modal' }}
+        />
+        <Stack.Screen
+          name="Categories"
+          component={CategoriesScreen}
           options={{ presentation: 'modal' }}
         />
         <Stack.Screen

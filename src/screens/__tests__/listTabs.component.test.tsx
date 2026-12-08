@@ -89,6 +89,7 @@ import TasksScreen from '../TasksScreen';
 import AppliancesScreen from '../AppliancesScreen';
 import { useTasksStore } from '../../store/tasks';
 import { useAppliancesStore } from '../../store/appliances';
+import { useCategoriesStore } from '../../store/categories';
 
 const navigation = { navigate: jest.fn(), goBack: jest.fn(), replace: jest.fn() };
 
@@ -118,9 +119,31 @@ beforeEach(() => {
   jest.clearAllMocks();
   useTasksStore.setState({ tasks: [], completions: [] });
   useAppliancesStore.setState({ appliances: [] });
+  useCategoriesStore.setState({ categories: [] });
 });
 
 describe('Tasks tab', () => {
+  it('opens Categories from the header', async () => {
+    const user = userEvent.setup({ delay: 0 });
+    await renderTab(TasksScreen, 'Tasks');
+
+    await user.press(screen.getByRole('button', { name: 'Categories' }));
+
+    expect(navigation.navigate).toHaveBeenCalledWith('Categories');
+  });
+
+  it("groups tasks under the user's own categories, and a deleted one's under General", async () => {
+    const vehicles = { id: 'g-v', name: 'Vehicles', color: 'cat-10', createdAt: 1, updatedAt: 1 };
+    useCategoriesStore.setState({ categories: [vehicles] });
+    useTasksStore.getState().addTask({ name: 'Oil change', category: 'g-v', intervalDays: 180 });
+    useTasksStore.getState().addTask({ name: 'Orphan', category: 'g-gone', intervalDays: 30 });
+    await renderTab(TasksScreen, 'Tasks');
+
+    expect(screen.getByText('Vehicles')).toBeTruthy();
+    expect(screen.getByText('General')).toBeTruthy();
+    expect(screen.getByText('Orphan')).toBeTruthy();
+  });
+
   it('opens the starter library from the add FAB', async () => {
     const user = userEvent.setup({ delay: 0 });
     await renderTab(TasksScreen, 'Tasks');
