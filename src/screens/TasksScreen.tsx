@@ -183,7 +183,14 @@ export function makeStyles(c: Colors) {
       paddingVertical: space.s4,
     },
     title: { ...ty.md, fontFamily: fontFamily.sansSemibold, color: c.fg },
-    headerAction: { minHeight: target.min, justifyContent: 'center', paddingHorizontal: space.s2 },
+    // A full 44pt target, pulled in vertically so the header stays the title's
+    // height: otherwise "Tasks" sits 8pt lower than "Due" and jumps on tab switch.
+    headerAction: {
+      minHeight: target.min,
+      marginVertical: -space.s3,
+      justifyContent: 'center',
+      paddingHorizontal: space.s2,
+    },
     headerActionText: { ...ty.sm, fontFamily: fontFamily.sansSemibold, color: c.fg },
     sectionRow: {
       flexDirection: 'row',
