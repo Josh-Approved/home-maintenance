@@ -15,6 +15,7 @@
 import React from 'react';
 import { render, screen, userEvent } from '@testing-library/react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
 const METRICS = {
   frame: { x: 0, y: 0, width: 390, height: 844 },
@@ -48,9 +49,11 @@ function renderSheet(props: Partial<React.ComponentProps<typeof ApplianceSheet>>
     onPick,
     onClose,
     result: render(
-      <SafeAreaProvider initialMetrics={METRICS}>
-        <ApplianceSheet visible value={undefined} onPick={onPick} onClose={onClose} {...props} />
-      </SafeAreaProvider>
+      <GestureHandlerRootView>
+        <SafeAreaProvider initialMetrics={METRICS}>
+          <ApplianceSheet visible value={undefined} onPick={onPick} onClose={onClose} {...props} />
+        </SafeAreaProvider>
+      </GestureHandlerRootView>
     ),
   };
 }

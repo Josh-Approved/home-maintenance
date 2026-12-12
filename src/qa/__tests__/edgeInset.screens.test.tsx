@@ -86,6 +86,13 @@ jest.mock('react-native-gesture-handler', () => {
   return {
     GestureDetector: ({ children }: { children: React.ReactNode }) => <View>{children}</View>,
     GestureHandlerRootView: View,
+    // The drill-down pane builds a swipe-back pan; every builder call chains.
+    Gesture: {
+      Pan: () => {
+        const pan: unknown = new Proxy({}, { get: () => () => pan });
+        return pan;
+      },
+    },
   };
 });
 

@@ -16,6 +16,7 @@
 import React from 'react';
 import { render, screen, userEvent } from '@testing-library/react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
 const METRICS = {
   frame: { x: 0, y: 0, width: 390, height: 844 },
@@ -50,17 +51,19 @@ async function renderSheet(over: Partial<React.ComponentProps<typeof LastDoneShe
   const onPick = jest.fn();
   const onClose = jest.fn();
   const view = await render(
-    <SafeAreaProvider initialMetrics={METRICS}>
-      <LastDoneSheet
-        visible
-        value={null}
-        intervalDays={90}
-        allowNotDoneYet={false}
-        onClose={onClose}
-        onPick={onPick}
-        {...over}
-      />
-    </SafeAreaProvider>
+    <GestureHandlerRootView>
+      <SafeAreaProvider initialMetrics={METRICS}>
+        <LastDoneSheet
+          visible
+          value={null}
+          intervalDays={90}
+          allowNotDoneYet={false}
+          onClose={onClose}
+          onPick={onPick}
+          {...over}
+        />
+      </SafeAreaProvider>
+    </GestureHandlerRootView>
   );
   return { view, onPick, onClose };
 }
