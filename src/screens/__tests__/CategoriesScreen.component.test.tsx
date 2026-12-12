@@ -12,6 +12,7 @@
 import React from 'react';
 import { render, screen, userEvent, waitFor } from '@testing-library/react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
 const METRICS = {
   frame: { x: 0, y: 0, width: 390, height: 844 },
@@ -53,14 +54,16 @@ const HIDDEN = { includeHiddenElements: true } as const;
 
 function renderCategories() {
   return render(
-    <SafeAreaProvider initialMetrics={METRICS}>
-      <CategoriesScreen
-        /* eslint-disable-next-line @typescript-eslint/no-explicit-any */
-        navigation={navigation as any}
-        /* eslint-disable-next-line @typescript-eslint/no-explicit-any */
-        route={{ key: 'Categories', name: 'Categories' } as any}
-      />
-    </SafeAreaProvider>
+    <GestureHandlerRootView>
+      <SafeAreaProvider initialMetrics={METRICS}>
+        <CategoriesScreen
+          /* eslint-disable-next-line @typescript-eslint/no-explicit-any */
+          navigation={navigation as any}
+          /* eslint-disable-next-line @typescript-eslint/no-explicit-any */
+          route={{ key: 'Categories', name: 'Categories' } as any}
+        />
+      </SafeAreaProvider>
+    </GestureHandlerRootView>
   );
 }
 
@@ -168,9 +171,11 @@ describe('Categories screen', () => {
 describe('category picker (task editor)', () => {
   async function renderSheet(onPick = jest.fn(), onClose = jest.fn()) {
     await render(
-      <SafeAreaProvider initialMetrics={METRICS}>
-        <CategorySheet visible value="general" onPick={onPick} onClose={onClose} />
-      </SafeAreaProvider>
+      <GestureHandlerRootView>
+        <SafeAreaProvider initialMetrics={METRICS}>
+          <CategorySheet visible value="general" onPick={onPick} onClose={onClose} />
+        </SafeAreaProvider>
+      </GestureHandlerRootView>
     );
     return { onPick, onClose };
   }

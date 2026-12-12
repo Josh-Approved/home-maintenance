@@ -12,6 +12,7 @@ import React from 'react';
 import { render, screen, waitFor } from '@testing-library/react-native';
 import { Text, AccessibilityInfo } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
 jest.mock('expo-font', () => ({
   useFonts: () => [true, null],
@@ -48,11 +49,13 @@ const METRICS = {
 
 function renderPane(visible: boolean) {
   return render(
-    <SafeAreaProvider initialMetrics={METRICS}>
-      <DrilldownSheet visible={visible} title="Timing" onClose={() => {}}>
-        <Text>pane content</Text>
-      </DrilldownSheet>
-    </SafeAreaProvider>
+    <GestureHandlerRootView>
+      <SafeAreaProvider initialMetrics={METRICS}>
+        <DrilldownSheet visible={visible} title="Timing" onClose={() => {}}>
+          <Text>pane content</Text>
+        </DrilldownSheet>
+      </SafeAreaProvider>
+    </GestureHandlerRootView>
   );
 }
 

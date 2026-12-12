@@ -17,6 +17,7 @@ import React from 'react';
 import { act, fireEvent, render, screen, userEvent, waitFor } from '@testing-library/react-native';
 import { Alert } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
 const METRICS = {
   frame: { x: 0, y: 0, width: 390, height: 844 },
@@ -63,14 +64,16 @@ const navigation = { navigate: jest.fn(), goBack: jest.fn() };
 
 function renderEditor(params: { taskId?: string; applianceId?: string; entryId?: string } = {}) {
   return render(
-    <SafeAreaProvider initialMetrics={METRICS}>
-      <TaskEditScreen
-        /* eslint-disable-next-line @typescript-eslint/no-explicit-any */
-        navigation={navigation as any}
-        /* eslint-disable-next-line @typescript-eslint/no-explicit-any */
-        route={{ key: 'TaskEdit', name: 'TaskEdit', params } as any}
-      />
-    </SafeAreaProvider>
+    <GestureHandlerRootView>
+      <SafeAreaProvider initialMetrics={METRICS}>
+        <TaskEditScreen
+          /* eslint-disable-next-line @typescript-eslint/no-explicit-any */
+          navigation={navigation as any}
+          /* eslint-disable-next-line @typescript-eslint/no-explicit-any */
+          route={{ key: 'TaskEdit', name: 'TaskEdit', params } as any}
+        />
+      </SafeAreaProvider>
+    </GestureHandlerRootView>
   );
 }
 
