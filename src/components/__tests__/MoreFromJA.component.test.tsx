@@ -43,7 +43,7 @@ describe('MoreFromJA', () => {
     await render(<MoreFromJA excludeSlug="home-maintenance" />);
     await user.press(screen.getByRole('button', { name: `${app.name} — ${app.blurb}` }));
 
-    expect(openURL).toHaveBeenCalledWith(installUrl(app));
+    expect(openURL).toHaveBeenCalledWith(installUrl(app, 'home-maintenance'));
   });
 
   it('never lists the host app back to itself', async () => {
