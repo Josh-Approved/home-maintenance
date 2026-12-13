@@ -45,3 +45,6 @@ yarn-error.*
 *.apk
 *.aab
 build-*.tar.gz
+
+# StrykerJS sandbox — a crashed mutation run leaves a full copy of the app here
+.stryker-tmp/
