@@ -78,7 +78,7 @@ export const APP_STRINGS = {
     lastDone: 'Last done',
     lastDoneNotSet: 'Not set',
     reminder: 'Reminder',
-    reminderHint: 'On-device notifications, on your schedule.',
+    reminderHint: 'Reminders on your schedule. Your data stays with you.',
     reminderTiming: 'Timing',
     firstReminder: 'First reminder',
     lead0: 'On the due day',

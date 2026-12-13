@@ -77,7 +77,7 @@ const fr = {
     lastDone: 'Dernière fois',
     lastDoneNotSet: 'Non défini',
     reminder: 'Rappel',
-    reminderHint: 'Des notifications sur votre appareil, au rythme que vous choisissez.',
+    reminderHint: 'Des rappels au rythme que vous choisissez. Vos données restent avec vous.',
     reminderTiming: 'Programmation',
     firstReminder: 'Premier rappel',
     lead0: 'Le jour de l’échéance',

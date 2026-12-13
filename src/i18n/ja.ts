@@ -78,7 +78,7 @@ const ja = {
     lastDone: '前回の実施',
     lastDoneNotSet: '未設定',
     reminder: 'リマインダー',
-    reminderHint: '通知は端末の中だけ。タイミングはあなたが決めます。',
+    reminderHint: '通知のタイミングはあなたが決めます。データはあなたの手元に。',
     reminderTiming: 'タイミング',
     firstReminder: '最初のリマインダー',
     lead0: '期限当日',

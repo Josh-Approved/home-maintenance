@@ -77,7 +77,7 @@ const de = {
     lastDone: 'Zuletzt erledigt',
     lastDoneNotSet: 'Nicht gesetzt',
     reminder: 'Erinnerung',
-    reminderHint: 'Benachrichtigungen auf deinem Gerät, nach deinem Zeitplan.',
+    reminderHint: 'Erinnerungen nach deinem Zeitplan. Deine Daten bleiben bei dir.',
     reminderTiming: 'Zeitpunkt',
     firstReminder: 'Erste Erinnerung',
     lead0: 'Am Fälligkeitstag',

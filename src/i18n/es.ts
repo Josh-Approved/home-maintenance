@@ -77,7 +77,7 @@ const es = {
     lastDone: 'Última vez',
     lastDoneNotSet: 'Sin definir',
     reminder: 'Recordatorio',
-    reminderHint: 'Notificaciones en tu dispositivo, cuando tú decidas.',
+    reminderHint: 'Recordatorios cuando tú decidas. Tus datos se quedan contigo.',
     reminderTiming: 'Programación',
     firstReminder: 'Primer recordatorio',
     lead0: 'El día del vencimiento',

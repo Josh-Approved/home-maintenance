@@ -78,7 +78,7 @@ const pt_BR = {
     lastDone: 'Última vez',
     lastDoneNotSet: 'Não definida',
     reminder: 'Lembrete',
-    reminderHint: 'Notificações no seu aparelho, no seu ritmo.',
+    reminderHint: 'Lembretes no seu ritmo. Seus dados ficam com você.',
     reminderTiming: 'Programação',
     firstReminder: 'Primeiro lembrete',
     lead0: 'No dia do vencimento',

@@ -77,7 +77,7 @@ const it = {
     lastDone: 'Ultima volta',
     lastDoneNotSet: 'Non impostata',
     reminder: 'Promemoria',
-    reminderHint: 'Notifiche sul dispositivo, quando decidi tu.',
+    reminderHint: 'Promemoria quando decidi tu. I tuoi dati restano con te.',
     reminderTiming: 'Programmazione',
     firstReminder: 'Primo promemoria',
     lead0: 'Il giorno della scadenza',
