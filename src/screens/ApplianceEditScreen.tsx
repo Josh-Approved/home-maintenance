@@ -269,10 +269,12 @@ function makeStyles(c: Colors) {
       borderRadius: radius.md,
       backgroundColor: c.bgSubtle,
       ...ty.base,
+      lineHeight: undefined, // the font's own leading; a set one sinks the text
       fontFamily: fontFamily.sans,
       color: c.fg,
     },
     noteInput: {
+      lineHeight: ty.base.lineHeight,
       minHeight: target.min * 1.6,
       paddingTop: space.s3,
       paddingBottom: space.s3,
