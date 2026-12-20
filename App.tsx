@@ -9,6 +9,7 @@ import React, { useEffect } from 'react';
 import * as SplashScreen from 'expo-splash-screen';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { CalendarClock, ListChecks, Refrigerator, CircleUserRound } from 'lucide-react-native';
 import { useAppFonts, useTheme, fontFamily } from './src/theme';
 import { AppShell } from './src/shell/AppShell';
@@ -27,6 +28,7 @@ import SettingsScreen from './src/screens/SettingsScreen';
 import Credits from './src/components/Credits';
 import { IOS_APP_STORE_ID, ANDROID_PACKAGE, LAUNCHED_AT } from './src/lib/links';
 import { t } from './src/i18n';
+import { tabBarSidePadding } from './src/navigation/tabBarSidePadding';
 import { QA_MODE } from './src/qa/qaMode';
 
 // Hold the native launch screen until the JS splash takes over (no icon blink).
@@ -72,13 +74,14 @@ const REVIEW = {
 
 function Tabs() {
   const { c } = useTheme();
+  const insets = useSafeAreaInsets();
   return (
     <Tab.Navigator
       screenOptions={{
         headerShown: false,
         tabBarActiveTintColor: c.fg,
         tabBarInactiveTintColor: c.fgSubtle,
-        tabBarStyle: { backgroundColor: c.bg, borderTopColor: c.hairline },
+        tabBarStyle: { backgroundColor: c.bg, borderTopColor: c.hairline, ...tabBarSidePadding(insets) },
         tabBarLabelStyle: { fontFamily: fontFamily.sans, fontSize: 11 },
       }}
     >
