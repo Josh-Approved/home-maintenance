@@ -12,7 +12,7 @@ Reminders are made on your phone. A reminder shows the task's name. Anyone who c
 
 - **In your own iCloud or Android backup, if you have it on.** Like any app, this app's data is included in the device backup your platform makes for you, your appliances' serial numbers too. That backup is yours. It runs on your account, which you control. We don't operate it and can't see it.
 - **In a file you export.** The app hands a single file to the system share sheet and you choose where it goes. It holds your tasks, their history and notes, your categories and your appliances. **The file isn't encrypted, so anyone who has it can read all of it.** Exporting and importing also leave a copy of the file in the app's temporary storage until it is cleared. That copy isn't part of your device backup.
-- **In a manual search, when you ask for one.** Find manual opens a DuckDuckGo search in your browser for the appliance's brand and model, with the word "manual".
+- **In a manual search, when you ask for one.** Find manual opens a DuckDuckGo search in your browser for the appliance's brand and model (or its name, if you've entered neither), with the word "manual".
 - **Links you tap.** Links open in your browser. The ones in More from Josh Approved go to joshapproved.com, which passes you on to the App Store or Google Play. The app records nothing about the tap.
 
 ## Deleting
