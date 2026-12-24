@@ -11,7 +11,7 @@ No paywall. No ads. No tracking. No accounts.
 - One local reminder when a task is due. No streaks, no nagging
 - An appliance registry: brand, model, serial, purchase year, notes
 - Find manual: one tap opens a search for your exact model's documentation
-- Export and import all your data as a file, any time
+- Export your data as a file and import it, any time. The file isn't encrypted
 - Dark mode, large-text support, and translations
 
 ## Run
@@ -23,7 +23,11 @@ npm run ios      # or: npm run android
 
 ## Privacy
 
-Your data stays with you. No accounts, no tracking, no analytics. Reminders are local notifications the app schedules for itself. See [PRIVACY.md](PRIVACY.md).
+What you save is stored on your phone, and the app never sends it to us. It can also be in your phone's own backup and in files you export, which aren't encrypted. Find manual opens a DuckDuckGo search for the brand and model when you tap it. No accounts, no ads, and we don't track what you do.
+
+One thing to know: **version 1.0.5 and earlier check for updates each time they start.** That goes to Expo, which makes the update tool, with a random ID for your copy of the app and, if the last start failed, part of the error message. Later versions don't contact Expo.
+
+[PRIVACY.md](PRIVACY.md) has the rest, including the other companies involved.
 
 ## License
 
