@@ -25,7 +25,7 @@ npm run ios      # or: npm run android
 
 What you save is stored on your phone, and the app never sends it to us. It can also be in your phone's own backup and in files you export, which aren't encrypted. Find manual opens a DuckDuckGo search for the appliance's brand and model (or its name, if you've entered neither) when you tap it. No accounts, no ads, and we don't track what you do.
 
-One thing to know: **version 1.0.5 and earlier check for updates each time they start.** That goes to Expo, which makes the update tool, with a random ID for your copy of the app and, if the last start failed, part of the error message. Later versions don't contact Expo.
+One thing to know: **the app checks for updates each time it starts.** That goes to Expo, which makes the update tool, with a random ID for your copy of the app and, if the last start failed, part of the error message. It lets us send a fix without waiting for the store.
 
 [PRIVACY.md](PRIVACY.md) has the rest, including the other companies involved.
 

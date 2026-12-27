@@ -2,7 +2,7 @@
   "expo": {
     "name": "Home Upkeep",
     "slug": "home-maintenance",
-    "version": "1.0.6",
+    "version": "1.0.7",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",
@@ -48,7 +48,6 @@
       "policy": "appVersion"
     },
     "updates": {
-      "enabled": false,
       "url": "https://u.expo.dev/adeb5a71-8eb1-4da4-80ce-f5c6a599c56d"
     }
   }
