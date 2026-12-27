@@ -63,7 +63,7 @@ export default function DueScreen({ navigation }: Props) {
   const tasks = useTasksStore((st) => st.tasks);
   const completions = useTasksStore((st) => st.completions);
   const markDone = useTasksStore((st) => st.markDone);
-  const undoLastDone = useTasksStore((st) => st.undoLastDone);
+  const undoDone = useTasksStore((st) => st.undoDone);
 
   const [undoFor, setUndoFor] = useState<{ id: string; name: string; entryId: string } | null>(
     null
@@ -96,10 +96,10 @@ export default function DueScreen({ navigation }: Props) {
 
   const onUndo = useCallback(() => {
     if (!undoFor) return;
-    undoLastDone(undoFor.id);
+    undoDone(undoFor.entryId);
     setUndoFor(null);
     if (undoTimer.current) clearTimeout(undoTimer.current);
-  }, [undoFor, undoLastDone]);
+  }, [undoFor, undoDone]);
 
   const onAddNote = useCallback(() => {
     if (!undoFor) return;

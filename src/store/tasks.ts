@@ -74,6 +74,9 @@ interface TasksState {
   setLastDone: (taskId: string, at: number) => void;
   /** Undo the most recent completion (tombstone — the history stays honest). */
   undoLastDone: (taskId: string) => void;
+  /** Undo one completion by the id markDone returned. Another entry for the
+   *  same task can be dated later, so "the latest" isn't always the one. */
+  undoDone: (entryId: string) => void;
   /** Correct one history entry: its date, its note, or both. `note: ''`
    *  clears the note. A date change re-rolls the schedule. */
   updateEntry: (id: string, edits: { at?: number; note?: string }) => void;
@@ -215,9 +218,14 @@ export const useTasksStore = create<TasksState>()((set, get) => ({
 
   undoLastDone: (taskId) => {
     const latest = completionsFor(taskId, get().completions)[0];
-    if (!latest) return;
-    const dead = { ...latest, deletedAt: Date.now() };
-    set((s) => ({ completions: s.completions.map((c) => (c.id === latest.id ? dead : c)) }));
+    if (latest) get().undoDone(latest.id);
+  },
+
+  undoDone: (entryId) => {
+    const entry = get().completions.find((c) => c.id === entryId);
+    if (!entry) return;
+    const dead = { ...entry, deletedAt: Date.now() };
+    set((s) => ({ completions: s.completions.map((c) => (c.id === entryId ? dead : c)) }));
     persistCompletion(dead);
     syncAppReminders(get().tasks, get().completions);
   },

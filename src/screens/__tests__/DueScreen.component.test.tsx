@@ -121,6 +121,22 @@ describe('DueScreen', () => {
     expect(footerPinnedToBottom(screen.getByRole('button', { name: 'Support' }) as never)).toBe(true);
   });
 
+  it('undoes the entry Done just made, and keeps one dated later the same day', async () => {
+    const store = useTasksStore.getState();
+    const id = store.addTask({ name: 'Clean gutters', category: 'exterior', intervalDays: 180 });
+    // A past service logged for "today" is dated noon, so before noon it is
+    // dated after the Done that follows it.
+    const noted = store.markDone(id, Date.now() + 3 * 60 * 60 * 1000, 'Receipt in the drawer');
+    const user = userEvent.setup({ delay: 0 });
+    await renderDue();
+
+    await user.press(screen.getByRole('button', { name: 'Done: Clean gutters' }));
+    await user.press(await screen.findByRole('button', { name: 'Undo' }));
+
+    const left = useTasksStore.getState().completions.filter((x) => x.deletedAt == null);
+    expect(left.map((x) => [x.id, x.note])).toEqual([[noted, 'Receipt in the drawer']]);
+  });
+
   it('undoes a completion for real, not just the bar', async () => {
     const id = useTasksStore
       .getState()
