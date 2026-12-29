@@ -23,7 +23,20 @@ jest.mock('@react-native-async-storage/async-storage', () =>
   require('@react-native-async-storage/async-storage/jest/async-storage-mock')
 );
 
-import { LanguageSetting } from '../LanguageSetting';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { LanguageSetting as Bare } from '../LanguageSetting';
+
+// The picker reads the bottom inset, so it needs the provider the app shell
+// gives it in the real app.
+const METRICS = {
+  frame: { x: 0, y: 0, width: 390, height: 844 },
+  insets: { top: 47, left: 0, right: 0, bottom: 34 },
+};
+const LanguageSetting = () => (
+  <SafeAreaProvider initialMetrics={METRICS}>
+    <Bare />
+  </SafeAreaProvider>
+);
 import { setLocalePreference } from '../../i18n/localePreference';
 
 // The row's accessible name carries the current choice ("Language, System"), so
@@ -77,7 +90,9 @@ describe('LanguageSetting', () => {
     await render(<LanguageSetting />);
 
     await user.press(screen.getByRole('button', { name: ROW_SYSTEM }));
-    await user.press(screen.getByLabelText('Cancel'));
+    // The scrim is not a control (as one it would hide the options from
+    // VoiceOver), so it has no label; tap it by its testID.
+    await user.press(screen.getByTestId('sheet-scrim'));
 
     expect(screen.queryByRole('radio', { name: 'Español' })).toBeNull();
     expect(screen.getByRole('button', { name: ROW_SYSTEM })).toBeTruthy();
